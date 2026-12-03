@@ -34,7 +34,7 @@ def _perf_table(cat: C.Catalog, keys: list, height: int | None = None, show_grou
                      "Giá trị": p["Giá trị"], **{c: p[c] for c in PERF_COLS}, "Đơn vị Δ": p["Đơn vị Δ"],
                      "Đến ngày": p["Đến ngày"]})
     if not rows:
-        st.info("Chưa có dữ liệu cho nhóm này.")
+        ui.empty_state("inbox", "Chưa có dữ liệu cho nhóm này", "")
         return
     tbl = pd.DataFrame(rows)
     sty = tbl.style.format({"Giá trị": "{:,.2f}", **{c: "{:+.2f}" for c in PERF_COLS}}, na_rep=NA)
@@ -56,7 +56,7 @@ def _rebased_chart(cat: C.Catalog, keys: list, rng: str, title: str, height: int
     for w in warns:
         st.caption(w)
     if nd.empty:
-        st.info("Không đủ dữ liệu trong khoảng đã chọn.")
+        ui.empty_state("inbox", "Không đủ dữ liệu trong khoảng đã chọn", "")
         return
     lines = [ui.tv_line(nd[k].dropna(), COLORS[i % len(COLORS)], cat.label(k), 1.8,
                         levels=(100,) if i == 0 else ()) for i, k in enumerate(nd.columns)]
@@ -146,7 +146,7 @@ def _tab_equity(cat: C.Catalog, world: dict, vnindex: pd.DataFrame) -> None:
                    "kẹp ±15%/ngày để loại nến lỗi). Không phải chỉ số ngành chính thức của sàn; thành phần ngành là danh sách mã hiện tại.")
         keys = cat.keys(C.CAT_VN_IND)
         if not keys:
-            st.info("Chưa có dữ liệu ngành.")
+            ui.empty_state("inbox", "Chưa có dữ liệu ngành", "")
             return
         _perf_table(cat, keys, show_group=False)
         st.caption("Muốn so ngành với VN-Index hay với lãi suất/tỷ giá: dùng trang **So sánh**.")
@@ -220,7 +220,7 @@ def render_compare(cat: C.Catalog, username: str) -> None:
     ui.page_header("compare", "So sánh liên thị trường",
                    "Đặt nhiều chỉ số lên cùng một biểu đồ: chuẩn hóa, tỷ số, chênh lệch và tương quan")
     if not cat.meta:
-        st.warning("Chưa có dữ liệu để so sánh.")
+        ui.empty_state("inbox", "Chưa có dữ liệu để so sánh", "")
         return
 
     # --- bộ dựng sẵn + bộ của người dùng ---
@@ -307,7 +307,7 @@ def render_compare(cat: C.Catalog, username: str) -> None:
     start, end = _window(rng, end_all)
     df = M.align(series, freqs, start, end)
     if df.empty or len(df) < 2:
-        st.warning("Không có đủ dữ liệu chung trong khoảng đã chọn. Hãy chọn khoảng dài hơn hoặc bớt chỉ số có lịch sử ngắn.")
+        ui.empty_state("inbox", "Không có đủ dữ liệu chung trong khoảng đã chọn", "Hãy chọn khoảng dài hơn hoặc bớt chỉ số có lịch sử ngắn.")
         return
 
     st.caption(f"Khoảng so sánh chung: {df.index[0]:%d/%m/%Y} → {df.index[-1]:%d/%m/%Y} ({len(df):,} ngày). "

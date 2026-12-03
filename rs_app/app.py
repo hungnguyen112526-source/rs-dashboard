@@ -30,8 +30,10 @@ _CLEAN = ASSETS / "logo-clean.png"
 _FAVICON = _CLEAN if _CLEAN.is_file() else ASSETS / "favicon-192.png"
 _LOGO = _ICON = _CLEAN if _CLEAN.is_file() else ASSETS / "logo-mark.png"
 # thiếu file ảnh thì dùng emoji / bỏ logo sidebar, không để app sập
-st.set_page_config(page_title="FinSight — Phân tích RS & Dòng tiền", page_icon=str(_FAVICON) if _FAVICON.is_file() else "📈",
+st.set_page_config(page_title="FinSight", page_icon=str(_FAVICON) if _FAVICON.is_file() else "📈",
                    layout="wide", initial_sidebar_state="auto")
+if _LOGO.is_file():
+    st.logo(str(_LOGO), size="medium", icon_image=str(_ICON) if _ICON.is_file() else None)
 ui.apply_css()
 
 auth.ensure_admin()
@@ -39,9 +41,6 @@ auth.init_session()
 if not st.session_state.get("authenticated"):
     ui.render_auth_portal()
     st.stop()
-
-if _LOGO.is_file():
-    st.logo(str(_LOGO), size="medium", icon_image=str(_ICON) if _ICON.is_file() else None)
 
 user = st.session_state["user"]
 is_admin = user.get("role") == "admin"
@@ -145,7 +144,7 @@ def show_chart(ticker: str, key: str):
 
     ohlcv = engine.ohlcv_for(stocks, ticker, "week" if frame == "Tuần" else "day")
     if ohlcv.empty:
-        st.info("Không có dữ liệu giá cho mã này.")
+        ui.empty_state("inbox", "Không có dữ liệu giá cho mã này", "")
         return
     ui.price_chart(ohlcv, f"{ticker} — {frame}", key=f"{key}_{frame}", in_dialog=True, lead=_tf)   # show_chart chỉ chạy trong st.dialog
 
@@ -263,7 +262,7 @@ def page_rs():
     frame = "week" if frame_ui == "Tuần" else "day"
     scores, ind = cached_rs(str(data_path), MTIME, frame)
     if scores.empty:
-        st.warning("Không đủ dữ liệu để tính RS ở khung này.")
+        ui.empty_state("inbox", "Không đủ dữ liệu để tính RS ở khung này", "")
         return
 
     top = ind.iloc[0]
@@ -289,7 +288,7 @@ def page_rs():
             view = view.reset_index(drop=True)
             st.caption(f"{len(view)} mã")
             if view.empty:
-                st.info("Không có mã nào khớp bộ lọc.")
+                ui.empty_state("search", "Không có mã nào khớp bộ lọc", "")
             else:
                 table_with_select(view, f"rs_tbl_{frame}", display=ui.style_rs(view),
                                   column_config={"Mã": ui.CODE_COLUMN, "RS": ui.RS_COLUMN})
@@ -445,7 +444,7 @@ def page_admin():
 
 def page_home():
     scores, ind = cached_rs(str(data_path), MTIME, "day")
-    home.render(user, as_of, vnindex, scores, ind, stocks["ticker"].nunique(), PAGE_BY_PATH)
+    home.render(user, as_of, vnindex, scores, ind, stocks["ticker"].nunique(), PAGE_BY_PATH, stocks)
 
 
 # ---- Điều hướng ở thanh bên trái ----

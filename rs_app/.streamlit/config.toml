@@ -1,21 +1,22 @@
-# Giao diện FinSight chuẩn UI/UX Pro Max: Navy + Emerald, phân lớp bề mặt WCAG AA, font Be Vietnam Pro + JetBrains Mono.
+# Giao diện FinSight: bảng màu lấy từ logo (Navy + Emerald), nền phân lớp rõ nét cho cả Sáng & Tối, font Be Vietnam Pro.
 # Người dùng đổi sáng/tối bằng menu ⋮ (góc trên phải) → Settings → Theme.
 [theme]
 primaryColor = "#14305A"
+# Be Vietnam Pro (tối ưu dấu tiếng Việt, hiện đại, thoáng mắt); thiếu mạng thì tự lui về font hệ thống.
 font = "Be Vietnam Pro:https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap, sans-serif"
 baseRadius = "medium"
 
 [theme.light]
 primaryColor = "#14305A"
-backgroundColor = "#F4F6FA"
+backgroundColor = "#F4F6F9"
 secondaryBackgroundColor = "#FFFFFF"
-textColor = "#0F172A"
+textColor = "#0F1E36"
 
 [theme.dark]
 primaryColor = "#3B82F6"
-backgroundColor = "#070D19"
-secondaryBackgroundColor = "#111B2E"
-textColor = "#F1F5F9"
+backgroundColor = "#0B111E"
+secondaryBackgroundColor = "#111A2E"
+textColor = "#E6ECF5"
 
 [client]
 toolbarMode = "auto"

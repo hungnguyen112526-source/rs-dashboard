@@ -35,7 +35,7 @@ def render(on: bool) -> None:
 
 def toggle() -> bool:
     """Ô chọn trong sidebar; trả về True nếu đang bật."""
-    on = st.toggle("🌙 Nền Temple Night", key="temple_night")
+    on = st.toggle("Nền Temple Night", key="temple_night")
     if on and getattr(st.context.theme, "type", None) == "light":
         st.caption("Nên bật theme **Tối** (⋮ → Settings → Theme) để bảng và ô chọn đọc rõ trên nền đêm.")
     return on

@@ -97,14 +97,14 @@ def _write_local(path: Path, data: dict) -> None:
 def storage_status() -> dict:
     """Trạng thái lưu trữ, hiển thị cho admin."""
     if not redis_enabled():
-        return {"ok": False, "label": "📁 File cục bộ (mất khi máy chủ khởi động lại)",
+        return {"ok": False, "label": "File cục bộ (mất khi máy chủ khởi động lại)",
                 "detail": "Chưa cấu hình Upstash Redis — chỉ nên dùng khi chạy thử."}
     try:
         if _redis("PING") == "PONG":
-            return {"ok": True, "label": "⚡ Upstash Redis (bền vững)", "detail": "Kết nối bình thường."}
+            return {"ok": True, "label": "Upstash Redis (bền vững)", "detail": "Kết nối bình thường."}
     except Exception as e:
-        return {"ok": False, "label": "⚠️ Lỗi kết nối Redis", "detail": f"{type(e).__name__}"}
-    return {"ok": False, "label": "⚠️ Redis không phản hồi PING", "detail": ""}
+        return {"ok": False, "label": "Lỗi kết nối Redis", "detail": f"{type(e).__name__}"}
+    return {"ok": False, "label": "Redis không phản hồi PING", "detail": ""}
 
 
 # --- Người dùng ---

@@ -60,6 +60,17 @@ TOOL_LABELS = {
     "economic_calendar": "lịch kinh tế",
 }
 
+PAGE_SUGGESTIONS = {
+    "Xếp hạng RS": ["Ngành nào đang mạnh nhất theo RS?", "Top 10 cổ phiếu RS cao nhất hôm nay", "Cổ phiếu nào vừa tăng RS mạnh?", "So sánh RS của VCB và BID"],
+    "Lọc KLGD": ["Top 5 cổ phiếu RS cao có KLGD giảm dần", "Mã nào đạt đủ 4/4 mốc KLGD?", "Ngành nào có nhiều mã cạn cung nhất?", "Tóm tắt bộ lọc KLGD hiện tại"],
+    "Dòng tiền": ["Dòng tiền thị trường đang vào hay ra?", "Ngành nào hút tiền mạnh nhất?", "Tóm tắt thanh khoản phiên gần nhất", "Ngành nào bị rút tiền nhiều?"],
+    "Vĩ mô": ["Tóm tắt số liệu vĩ mô mới nhất", "Lạm phát Việt Nam đang ra sao?", "Lãi suất Fed hiện tại là bao nhiêu?", "Có số liệu vĩ mô nào đáng chú ý tuần này?"],
+    "Liên thị trường": ["Lợi suất trái phiếu Mỹ 10 năm hiện tại?", "Vàng và dầu đang biến động thế nào?", "Chỉ số chứng khoán thế giới hôm nay", "USD/VND gần đây thay đổi ra sao?"],
+    "Lịch kinh tế": ["Sự kiện quan trọng nào sắp diễn ra?", "Tuần này có số liệu Mỹ nào đáng chú ý?", "Có cuộc họp ngân hàng trung ương nào sắp tới?", "Tóm tắt lịch kinh tế hôm nay"],
+    "Tin tức": ["Tóm tắt tin tức mới nhất", "Có tin nào ảnh hưởng ngành ngân hàng?", "Tin nổi bật về bất động sản", "Tin tức liên quan đến VN-Index hôm nay"],
+    "BCTC": ["Kết quả kinh doanh gần đây của MWG", "So sánh lợi nhuận VCB và CTG", "Mã nào có tăng trưởng lợi nhuận cao?", "Tóm tắt báo cáo tài chính mã đang xem"],
+}
+
 SUGGESTIONS = ["Tóm tắt thị trường phiên gần nhất", "Ngành nào đang mạnh nhất theo RS?",
                "Top 5 cổ phiếu RS cao có KLGD giảm dần", "Kết quả kinh doanh gần đây của MWG"]
 
@@ -74,7 +85,7 @@ CSS = """
 }
 [class*="st-key-ai_panel_"] {
    position: fixed; right: 20px; bottom: 84px; z-index: 1000; max-width: calc(100vw - 24px);
-   border-radius: 18px; padding: .65rem .8rem .5rem; background: var(--ai-bg, var(--fs-card)) !important;
+   border-radius: var(--fs-r-xl); padding: .65rem .8rem .5rem; background: var(--ai-bg, var(--fs-card)) !important;
    border: 1px solid var(--fs-line-strong, rgba(148,163,184,.22));
    box-shadow: 0 24px 60px -16px rgba(10,18,36,.5); max-height: calc(100vh - 140px); overflow-y: auto;
 }
@@ -95,9 +106,34 @@ CSS = """
   [class*="st-key-ai_panel_"] { left: 8px; right: 8px; bottom: 76px; width: auto !important; max-width: none; }
   [class*="st-key-ai_fab"] { right: 12px; bottom: 76px; }
 }
+
+/* Bong bóng tin nhắn: người dùng căn phải nền tint, trợ lý nền thẻ có viền */
+[class*="st-key-ai_panel_"] [data-testid="stChatMessage"] {
+   border-radius: var(--fs-r-lg); padding: .55rem .7rem; margin: .3rem 0; border: 1px solid var(--fs-line); background: var(--fs-subtle);
+   animation: ux-rise .28s cubic-bezier(.2,.8,.2,1) backwards;
+}
+[class*="st-key-ai_panel_"] [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+   background: var(--fs-tint); border-color: transparent; margin-left: 12%; border-bottom-right-radius: 4px;
+}
+[class*="st-key-ai_panel_"] [data-testid="stChatMessage"]:not(:has([data-testid="stChatMessageAvatarUser"])) { border-bottom-left-radius: 4px; margin-right: 6%; }
+[class*="st-key-ai_panel_"] [data-testid="stChatMessage"] p { font-size: .88rem; line-height: 1.55; }
+[class*="st-key-ai_panel_"] [data-testid="stChatInput"] { border: 1px solid var(--fs-line-strong); transition: border-color .18s ease, box-shadow .2s ease; }
+[class*="st-key-ai_panel_"] [data-testid="stChatInput"]:focus-within { border-color: var(--fs-accent); box-shadow: 0 0 0 3px var(--fs-accent-tint); }
+[class*="st-key-ai_fab"] button { transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease; }
+[class*="st-key-ai_fab"] button:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 16px 30px -8px var(--fs-btn-shadow, rgba(20,48,90,.45)); }
+[class*="st-key-ai_panel_"] { animation: ux-rise .3s cubic-bezier(.2,.8,.2,1); backdrop-filter: blur(8px); }
+.ai-typing { display: inline-flex; align-items: center; gap: .5rem; font-size: .78rem; color: var(--fs-muted); }
+.ai-typing i { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--fs-accent); margin-right: 3px; animation: ai-dot 1.1s infinite ease-in-out; }
+.ai-typing i:nth-child(2) { animation-delay: .15s; } .ai-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes ai-dot { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-4px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ai-typing i { animation: none; } }
 @media print { [class*="st-key-ai_"] { display: none !important; } }
 </style>
 """
+
+
+def _typing(label: str) -> str:
+    return f'<div class="ai-typing"><span><i></i><i></i><i></i></span>{label}…</div>'
 
 
 class AIError(Exception):
@@ -155,14 +191,14 @@ def consume_user_quota(username: str) -> None:
         if auth._kv_incr(key, ttl) > limit:
             kind = "giờ" if ":h:" in key else "ngày"
             raise AIError(f"Bạn đã dùng hết lượt hỏi AI trong {kind} này ({limit} lượt). "
-                          "Hãy thử lại sau, hoặc nhập API key Gemini riêng ở nút ⚙️ để không bị giới hạn bởi hệ thống.")
+                          "Hãy thử lại sau, hoặc nhập API key Gemini riêng ở nút Cài đặt để không bị giới hạn bởi hệ thống.")
 
 
 def _global_gate() -> None:
     """Giới hạn số request/phút và /ngày của key chung (đếm từng request gửi Gemini, kể cả vòng gọi công cụ)."""
     rpm, rpd = _int_secret("AI_GLOBAL_RPM", 8), _int_secret("AI_GLOBAL_RPD", 1200)
     if auth._kv_incr(f"rs:ai:g:d:{datetime.now(VN_TZ):%Y%m%d}", 90000) > rpd:
-        raise AIError("Hệ thống AI đã hết hạn mức miễn phí của hôm nay. Bạn có thể nhập API key Gemini riêng ở nút ⚙️ "
+        raise AIError("Hệ thống AI đã hết hạn mức miễn phí của hôm nay. Bạn có thể nhập API key Gemini riêng ở nút Cài đặt "
                       "hoặc quay lại vào ngày mai.")
     waited = 0.0
     while True:
@@ -172,7 +208,7 @@ def _global_gate() -> None:
         sleep_for = 60 - (time.time() % 60) + 0.5
         if waited + sleep_for > MAX_WAIT_SECONDS:
             raise AIError("Hiện có nhiều người đang hỏi AI cùng lúc. Vui lòng thử lại sau ít phút "
-                          "(hoặc nhập API key riêng ở nút ⚙️).")
+                          "(hoặc nhập API key riêng ở nút Cài đặt).")
         time.sleep(sleep_for)
         waited += sleep_for
 
@@ -186,10 +222,10 @@ def _explain(e: Exception) -> AIError:
     if code in (400, 401, 403):
         msg = str(getattr(e, "message", "") or e)
         if "API key" in msg or code in (401, 403):
-            return AIError("API key Gemini không hợp lệ hoặc không có quyền. Kiểm tra lại key ở nút ⚙️.")
+            return AIError("API key Gemini không hợp lệ hoặc không có quyền. Kiểm tra lại key ở nút Cài đặt.")
         return AIError("Yêu cầu bị Gemini từ chối. Hãy thử diễn đạt lại câu hỏi ngắn gọn hơn.")
     if code == 429:
-        return AIError("Hạn mức miễn phí của Gemini đang hết. Hãy đợi vài phút rồi hỏi lại, hoặc nhập API key riêng ở nút ⚙️.")
+        return AIError("Hạn mức miễn phí của Gemini đang hết. Hãy đợi vài phút rồi hỏi lại, hoặc nhập API key riêng ở nút Cài đặt.")
     if code in (500, 503, 504):
         return AIError("Dịch vụ Gemini đang quá tải, vui lòng thử lại sau ít phút.")
     if code == 404:
@@ -406,7 +442,7 @@ def _widget(data: AIData, username: str, page: str) -> None:
             if not msgs_view and not ss.get("ai_settings"):
                 st.caption("Hỏi về RS, ngành, KLGD, BCTC, tin tức, vĩ mô... Mình chỉ trả lời dựa trên dữ liệu có trong web.")
                 with st.container(key="ai_sug"):
-                    for i, s in enumerate(SUGGESTIONS):
+                    for i, s in enumerate(PAGE_SUGGESTIONS.get(page, SUGGESTIONS)):
                         st.button(s, key=f"ai_sug_{i}", on_click=_set, args=("ai_pending", s), width="stretch")
             for m in msgs_view:
                 with st.chat_message("user" if m["role"] == "user" else "assistant"):
@@ -429,16 +465,16 @@ def _answer(q: str, box, msgs: list[dict], tools: AITools, username: str, page: 
             st.markdown(q)
         with st.chat_message("assistant"):
             if not key:
-                st.warning("Chưa cấu hình API key Gemini. Bấm ⚙️ để nhập key riêng (lấy miễn phí tại aistudio.google.com/apikey).")
+                st.warning("Chưa cấu hình API key Gemini. Bấm biểu tượng cài đặt để nhập key riêng (lấy miễn phí tại aistudio.google.com/apikey).")
                 return
             status = st.empty()
             try:
                 if not own:
                     consume_user_quota(username)
-                status.caption("⏳ Đang suy nghĩ…")
+                status.html(_typing("Đang suy nghĩ"))
                 text = st.write_stream(_with_status(
                     stream_answer(tools, msgs, q, page, key, bool(own),
-                                  on_tool=lambda n: status.caption(f"🔎 Đang tra {TOOL_LABELS.get(n, n)}…")), status))
+                                  on_tool=lambda n: status.html(_typing(f"Đang tra {TOOL_LABELS.get(n, n)}"))), status))
             except AIError as e:
                 status.empty()
                 st.error(str(e))

@@ -13,13 +13,13 @@ from . import formula, indicators as I
 
 _CSS = """<style>
 [class*="st-key-indbar_"]{align-items:center;flex-wrap:wrap;gap:6px!important;margin-bottom:4px}
-[class*="st-key-indadd_"] button{border-radius:8px!important;font-weight:600;padding:2px 11px;min-height:34px;font-size:.82rem}
-[class*="st-key-indchip_"]{width:fit-content!important;flex:0 0 auto!important;align-items:center;gap:0!important;border:1px solid var(--fs-line);border-radius:8px;
+[class*="st-key-indadd_"] button{border-radius:var(--fs-r-sm)!important;font-weight:600;padding:2px 11px;min-height:34px;font-size:.82rem}
+[class*="st-key-indchip_"]{width:fit-content!important;flex:0 0 auto!important;align-items:center;gap:0!important;border:1px solid var(--fs-line);border-radius:var(--fs-r-sm);
  padding:0 3px 0 10px;background:var(--fs-subtle);min-height:34px}
-[class*="st-key-indchip_"] button{padding:0 5px;min-height:28px;border:0;background:transparent;border-radius:6px!important}
+[class*="st-key-indchip_"] button{padding:0 5px;min-height:28px;border:0;background:transparent;border-radius:var(--fs-r-sm)!important}
 [class*="st-key-indchip_"] button:hover{background:var(--fs-tint)}
 [class*="st-key-indchip_"].ind-off{opacity:.5}
-[class*="st-key-indchip_"].ind-err{border-color:#dc2626}
+[class*="st-key-indchip_"].ind-err{border-color:var(--fs-dn)}
 [class*="st-key-indname_"] button p{font-size:.8rem;font-weight:600;white-space:nowrap}
 [class*="st-key-indname_"] button::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
  background:var(--ind-c,#888);margin-right:6px}
@@ -41,7 +41,7 @@ def set_specs(username: str | None, specs: list[dict]) -> None:
         try:
             I.save_user(username, specs)
         except Exception:  # noqa: BLE001 — lỗi kho lưu trữ không được làm hỏng biểu đồ
-            st.toast("Không lưu được chỉ báo vào kho dữ liệu; chỉ có hiệu lực trong phiên này.", icon="⚠️")
+            st.toast("Không lưu được chỉ báo vào kho dữ liệu; chỉ có hiệu lực trong phiên này.", icon=":material/warning:")
 
 
 def _mutate(username, fn) -> None:
@@ -322,7 +322,7 @@ def bar(key: str, username: str | None, ohlcv: pd.DataFrame, vn, in_dialog: bool
             ck = f"indchip_{key}_{s['id']}"
             chip_css.append(f".st-key-indname_{key}_{s['id']}{{--ind-c:{color if I._COLOR_RE.match(color) else '#888'}}}"
                             + (f".st-key-{ck}{{opacity:.5}}" if not s.get("enabled", True) else "")
-                            + (f".st-key-{ck}{{border-color:#dc2626}}" if err else ""))
+                            + (f".st-key-{ck}{{border-color:var(--fs-dn)}}" if err else ""))
             with st.container(horizontal=True, key=ck, gap="xxsmall", vertical_alignment="center", width="content"):
                 if in_dialog:
                     with st.popover("● " + label, help="Cài đặt"):
@@ -339,7 +339,7 @@ def bar(key: str, username: str | None, ohlcv: pd.DataFrame, vn, in_dialog: bool
     if chip_css:
         st.html("<style>" + "".join(chip_css) + "</style>")
     for e in errors:
-        st.caption(f":red[⚠ {e}]")
+        st.caption(f":red[:material/warning: {e}]")
     return outputs
 
 

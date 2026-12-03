@@ -49,7 +49,7 @@ def render(stocks: pd.DataFrame, username: str, scores: pd.DataFrame, vol_day: p
             auth.set_watchlist(username, items + [{"ticker": pick, "note": "", "added": f"{datetime.now(engine.VN_TZ):%Y-%m-%d}"}])
             st.rerun()
     if not items:
-        st.info("Chưa có mã nào. Thêm ở ô trên, hoặc mở biểu đồ một mã (ở trang Xếp hạng RS / Lọc KLGD) rồi bấm **⭐ Theo dõi**.")
+        ui.empty_state("star", "Chưa có mã nào trong danh sách theo dõi", "Thêm mã ở ô phía trên, hoặc mở biểu đồ một mã (ở trang Xếp hạng RS / Lọc KLGD) rồi bấm Theo dõi.")
         return
 
     last = stocks.sort_values("date").groupby("ticker").tail(2)

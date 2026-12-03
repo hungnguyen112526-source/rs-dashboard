@@ -16,8 +16,8 @@ import streamlit as st
 from src import auth, engine, ui
 
 ROOT = Path(__file__).resolve().parent.parent  # thư mục rs_app/
-GREEN, RED, BLUE, AMBER = "#26A69A", "#EF5350", "#2563EB", "#D97706"
-GRID = "rgba(128,128,128,.16)"
+GREEN, RED, BLUE, AMBER = "#16a34a", "#dc2626", "#2F6FD0", "#f59e0b"
+GRID = "rgba(128,128,128,.18)"
 
 
 # ----------------------------------------------------------------------------
@@ -167,7 +167,7 @@ def render_news(news, username: str | None = None):
 
     st.caption(f"Hiển thị {min(len(rows), n)} / {len(rows)} bài viết")
     if not rows:
-        st.info("Không có bài nào khớp bộ lọc hiện tại.")
+        ui.empty_state("search", "Không có bài nào khớp bộ lọc hiện tại", "")
         return
     visible = rows[:n]
     for base_i in range(0, len(visible), 2):
@@ -250,7 +250,7 @@ def render_flow(stocks: pd.DataFrame, vnindex: pd.DataFrame, path_str: str, mtim
 
     idx = _flow_cached(path_str, mtime, kind, name, stocks)
     if idx.empty:
-        st.info("Không có dữ liệu cho rổ này.")
+        ui.empty_state("inbox", "Không có dữ liệu cho rổ này", "")
         return
     close = idx["close"]
     ui.kpi_row([
@@ -337,7 +337,7 @@ def fin_tabs(data: dict, period_label: str, in_billions: bool = True) -> None:
         with tab:
             frame, periods = _fin_frame(data.get(key), key, in_billions)
             if frame is None:
-                st.info("Không có dữ liệu báo cáo này cho mã đã chọn.")
+                ui.empty_state("inbox", "Không có dữ liệu báo cáo này cho mã đã chọn", "")
                 continue
             styler = frame.style.apply(ui._zebra, axis=None).format(_fin_fmt, subset=periods, na_rep="–")
             st.caption(f"{len(frame)} chỉ tiêu · {len(periods)} {period_label}")
@@ -438,7 +438,7 @@ def _vnindex_card(vnindex: pd.DataFrame):
         frame = st.segmented_control("Khung", ["Ngày", "Tuần"], default="Ngày", key="macro_vn_frame") or "Ngày"
         ohlcv = engine.ohlcv_for(vnindex, "VNINDEX", "week" if frame == "Tuần" else "day")
         if ohlcv.empty:
-            st.info("Không có dữ liệu nến cho VN-Index.")
+            ui.empty_state("inbox", "Không có dữ liệu nến cho VN-Index", "")
             return
         ui.price_chart(ohlcv, f"VN-Index — {frame}", key=f"vn_{frame}")
 
@@ -577,7 +577,7 @@ def _world_perf(c: pd.Series) -> dict:
 def _pct_color(v):
     if v is None or pd.isna(v):
         return ""
-    return f"color: {GREEN}; font-weight: 600" if v > 0 else (f"color: {RED}; font-weight: 600" if v < 0 else "")
+    return f"color: {GREEN}" if v > 0 else (f"color: {RED}" if v < 0 else "")
 
 
 def _world_card(world, vnindex: pd.DataFrame | None = None):
@@ -588,7 +588,7 @@ def _world_card(world, vnindex: pd.DataFrame | None = None):
             return
         frames = _world_frames(world, vnindex)
         if not frames:
-            st.info("Chưa có dữ liệu chỉ số.")
+            ui.empty_state("inbox", "Chưa có dữ liệu chỉ số", "")
             return
         st.caption(f"Nguồn: TradingView · nến ngày · Cập nhật lần cuối: {world.get('updated_at', '–')} · "
                    "Mỗi thị trường đóng cửa vào giờ khác nhau nên cột 'Phiên cuối' có thể lệch ngày.")
@@ -672,7 +672,7 @@ VN_TZ_NAME = "Asia/Ho_Chi_Minh"
 WEEKDAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"]
 COUNTRY_NAMES = {"VN": "Việt Nam", "US": "Mỹ", "CN": "Trung Quốc", "EU": "Khu vực euro", "JP": "Nhật Bản",
                  "GB": "Anh", "DE": "Đức", "KR": "Hàn Quốc"}
-IMPORTANCE = {1: "🔴 Cao", 0: "🟠 Trung bình", -1: "⚪ Thấp"}
+IMPORTANCE = {1: "● Cao", 0: "● Trung bình", -1: "○ Thấp"}
 CAL_RANGES = ["Hôm nay", "Ngày mai", "7 ngày tới", "30 ngày tới", "7 ngày qua"]
 
 
@@ -746,7 +746,7 @@ def render_calendar(cal):
          f"{_flag(nxt['country'])} {nxt['title']}" if nxt is not None else "Không có trong bộ lọc quốc gia đã chọn"),
     ])
     if view.empty:
-        st.info("Không có sự kiện nào khớp bộ lọc. Thử mở rộng khoảng thời gian, thêm quốc gia hoặc mức quan trọng.")
+        ui.empty_state("search", "Không có sự kiện nào khớp bộ lọc", "Thử mở rộng khoảng thời gian, thêm quốc gia hoặc mức quan trọng.")
         return
 
     for day, g in view.groupby(view["dt"].dt.normalize(), sort=True):

@@ -12,7 +12,7 @@ import streamlit as st
 from src import engine, paper_engine as pe, paper_store, ui
 
 VND = "{:,.0f}"
-UP, DOWN, REF, CEIL, FLOOR = "#26A69A", "#EF5350", "#D97706", "#A855F7", "#06B6D4"
+UP, DOWN, REF, CEIL, FLOOR = "#16a34a", "#dc2626", "#d4a017", "#a855f7", "#06b6d4"
 VIEWS = ["Đặt lệnh", "Danh mục", "Lịch sử", "Hiệu suất"]
 KEEP_KEYS = ("pt_ticker", "pt_side", "pt_qty")      # giữ trạng thái khi chuyển qua lại giữa các chế độ xem
 
@@ -22,13 +22,13 @@ PT_CSS = """
 .pt-code { font-size:1.45rem; font-weight:800; letter-spacing:-.02em; color:var(--fs-text); }
 .pt-sub { color:var(--fs-muted); font-size:.82rem; }
 .pt-price { font-size:1.95rem; font-weight:700; line-height:1.15; letter-spacing:-.025em; }
-.pt-badge { display:inline-block; padding:.14rem .55rem; border-radius:6px; font-weight:700; font-size:.76rem;
+.pt-badge { display:inline-block; padding:.14rem .55rem; border-radius:var(--fs-r-sm); font-weight:700; font-size:.76rem;
   background:var(--fs-accent-tint); color:var(--fs-accent); }
 .pt-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; margin:.6rem 0 .25rem; }
-.pt-cell { border:1px solid var(--fs-line); background:var(--fs-subtle); border-radius:10px; padding:.45rem .65rem; }
+.pt-cell { border:1px solid var(--fs-line); background:var(--fs-subtle); border-radius:var(--fs-r-md); padding:.45rem .65rem; }
 .pt-cell small { display:block; color:var(--fs-muted); font-size:.7rem; font-weight:500; margin-bottom:.12rem; }
 .pt-cell b { font-size:.92rem; font-weight:700; color:var(--fs-text); }
-.pt-rows { margin:.55rem 0 .35rem; background:var(--fs-subtle); border:1px solid var(--fs-line); border-radius:10px; padding:.35rem .75rem; }
+.pt-rows { margin:.55rem 0 .35rem; background:var(--fs-subtle); border:1px solid var(--fs-line); border-radius:var(--fs-r-md); padding:.35rem .75rem; }
 .pt-row { display:flex; justify-content:space-between; gap:.8rem; padding:.32rem 0; font-size:.86rem;
   border-bottom:1px dashed var(--fs-line-strong); }
 .pt-row:last-child { border-bottom:none; }
@@ -283,11 +283,6 @@ def _render_quote(tk: str, info: dict, ind_map: dict, rs_map: dict, stocks: pd.D
 def _render_ticket(username, tk, price, ok_trade, why, trades, summ, pos, held, sellable, sessions, date_str, now) -> None:
     side_label = st.segmented_control("Chiều lệnh", ["Mua", "Bán"], key="pt_side", label_visibility="collapsed") or "Mua"
     side = "BUY" if side_label == "Mua" else "SELL"
-    side_col = UP if side == "BUY" else DOWN
-    st.html(f'<div style="display:flex;align-items:center;justify-content:space-between;padding:.35rem .65rem;margin:.15rem 0 .45rem;'
-            f'border-radius:8px;background:color-mix(in srgb,{side_col} 12%,transparent);border:1px solid color-mix(in srgb,{side_col} 28%,transparent)">'
-            f'<span style="font-weight:700;font-size:.82rem;color:{side_col}">PHIẾU ĐẶT LỆNH {side_label.upper()}</span>'
-            f'<span style="font-family:var(--font-mono);font-weight:700;font-size:.84rem;color:var(--fs-text)">{html.escape(tk)}</span></div>')
     max_buy = int(summ["cash"] // (price * (1 + pe.FEE_RATE)) // pe.LOT * pe.LOT) if price > 0 else 0
     base = max_buy if side == "BUY" else sellable
 
