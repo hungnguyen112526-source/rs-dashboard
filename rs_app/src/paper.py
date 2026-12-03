@@ -18,26 +18,28 @@ KEEP_KEYS = ("pt_ticker", "pt_side", "pt_qty")      # giữ trạng thái khi ch
 
 PT_CSS = """
 <style>
-.pt-quote { display:flex; align-items:baseline; flex-wrap:wrap; gap:.6rem; margin:.1rem 0 .5rem; }
-.pt-code { font-size:1.5rem; font-weight:900; }
-.pt-sub { opacity:.65; font-size:.85rem; }
-.pt-price { font-size:2.1rem; font-weight:900; line-height:1.1; }
-.pt-badge { display:inline-block; padding:.12rem .55rem; border-radius:999px; font-weight:800; font-size:.8rem;
-  background:var(--fs-tint); }
-.pt-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; margin:.5rem 0 .2rem; }
-.pt-cell { border:1px solid color-mix(in srgb, currentColor 11%, transparent); border-radius:12px; padding:.4rem .6rem; }
-.pt-cell small { display:block; opacity:.6; font-size:.7rem; letter-spacing:.02em; }
-.pt-cell b { font-size:.95rem; }
-.pt-rows { margin:.55rem 0 .2rem; }
-.pt-row { display:flex; justify-content:space-between; gap:.8rem; padding:.28rem 0; font-size:.9rem;
-  border-bottom:1px dashed color-mix(in srgb, currentColor 14%, transparent); }
-.pt-row span:first-child { opacity:.68; }
-.pt-row.total { font-weight:800; font-size:1rem; border-bottom:none; padding-top:.45rem; }
-.pt-bar { height:.6rem; border-radius:999px; overflow:hidden; background:color-mix(in srgb, currentColor 10%, transparent); margin:.35rem 0 .15rem; }
+.pt-quote { display:flex; align-items:baseline; flex-wrap:wrap; gap:.6rem; margin:.1rem 0 .4rem; }
+.pt-code { font-size:1.45rem; font-weight:800; letter-spacing:-.02em; color:var(--fs-text); }
+.pt-sub { color:var(--fs-muted); font-size:.82rem; }
+.pt-price { font-size:1.95rem; font-weight:700; line-height:1.15; letter-spacing:-.025em; }
+.pt-badge { display:inline-block; padding:.14rem .55rem; border-radius:6px; font-weight:700; font-size:.76rem;
+  background:var(--fs-accent-tint); color:var(--fs-accent); }
+.pt-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem; margin:.6rem 0 .25rem; }
+.pt-cell { border:1px solid var(--fs-line); background:var(--fs-subtle); border-radius:10px; padding:.45rem .65rem; }
+.pt-cell small { display:block; color:var(--fs-muted); font-size:.7rem; font-weight:500; margin-bottom:.12rem; }
+.pt-cell b { font-size:.92rem; font-weight:700; color:var(--fs-text); }
+.pt-rows { margin:.55rem 0 .35rem; background:var(--fs-subtle); border:1px solid var(--fs-line); border-radius:10px; padding:.35rem .75rem; }
+.pt-row { display:flex; justify-content:space-between; gap:.8rem; padding:.32rem 0; font-size:.86rem;
+  border-bottom:1px dashed var(--fs-line-strong); }
+.pt-row:last-child { border-bottom:none; }
+.pt-row span:first-child { color:var(--fs-muted); }
+.pt-row span:last-child { font-weight:600; color:var(--fs-text); }
+.pt-row.total { font-weight:700; font-size:.95rem; border-bottom:none; padding-top:.45rem; }
+.pt-bar { height:.5rem; border-radius:999px; overflow:hidden; background:var(--fs-subtle); border:1px solid var(--fs-line); margin:.4rem 0 .25rem; }
 .pt-bar > i { display:block; height:100%; background:linear-gradient(90deg, var(--fs-primary), var(--fs-accent)); }
-.pt-range { position:relative; height:.4rem; border-radius:999px; background:color-mix(in srgb, currentColor 12%, transparent); margin:.55rem 0 .25rem; }
-.pt-range > i { position:absolute; top:-.25rem; width:.9rem; height:.9rem; border-radius:50%; background:var(--fs-primary); transform:translateX(-50%); }
-@media (max-width:640px) { .pt-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .pt-price { font-size:1.7rem; } }
+.pt-range { position:relative; height:.38rem; border-radius:999px; background:var(--fs-subtle); border:1px solid var(--fs-line); margin:.55rem 0 .25rem; }
+.pt-range > i { position:absolute; top:-.24rem; width:.82rem; height:.82rem; border-radius:50%; background:var(--fs-primary); box-shadow:0 0 0 2px var(--fs-card); transform:translateX(-50%); }
+@media (max-width:640px) { .pt-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .pt-price { font-size:1.6rem; } }
 </style>
 """
 
@@ -60,11 +62,19 @@ def _color(v: float) -> str:
 
 
 def _kpis(items: list, tag: str) -> None:
-    """items: (nhãn, giá trị, ghi chú|None, delta|None). Khoá có tiền tố card_kpi để dùng chung CSS thẻ số của app."""
-    cols = st.columns(len(items))
-    for i, (col, (label, value, note, delta)) in enumerate(zip(cols, items)):
-        with col.container(border=True, key=f"card_kpi_pt{tag}_{i}"):
-            st.metric(label, value, delta=delta, help=note)
+    """items: (nhãn, giá trị, ghi chú|None, delta|None) -> dùng chung ui.kpi_row để đồng bộ toàn bộ app."""
+    mapped = []
+    for label, value, note, delta in items:
+        chip_text = delta if delta else note
+        tone = None
+        if delta:
+            tone = "up" if str(delta).startswith("+") else ("dn" if str(delta).startswith(("-", "−")) else "")
+        elif str(value).startswith("+"):
+            tone = "up"
+        elif str(value).startswith(("-", "−")) and label != "Sụt giảm lớn nhất":
+            tone = "dn"
+        mapped.append((label, value, chip_text, tone))
+    ui.kpi_row(mapped, tag=f"pt{tag}")
 
 
 def _row(label: str, value: str, cls: str = "") -> str:
@@ -356,9 +366,9 @@ def _confirm(username: str, n_trades: int, tk: str, side: str, qty: int, price: 
 
 # ----------------------------------------------------------------------------- Danh mục
 def _donut(labels: list, values: list, title: str) -> go.Figure:
-    fig = go.Figure(go.Pie(labels=labels, values=values, hole=0.58, sort=False, textinfo="label+percent"))
-    fig.update_layout(height=280, margin=dict(l=10, r=10, t=36, b=10), title=dict(text=title, x=0.02), showlegend=False)
-    return fig
+    fig = go.Figure(go.Pie(labels=labels, values=values, hole=0.62, sort=False, textinfo="label+percent",
+                           marker=dict(colors=ui.CHART_PALETTE, line=dict(width=1.5, color="rgba(0,0,0,0)"))))
+    return ui.plotly_layout(fig, height=280, margin=dict(l=10, r=10, t=36, b=10), title=dict(text=title, x=0.02), showlegend=False)
 
 
 def _render_portfolio(trades, summ, quotes, sessions, rs_map, ind_map) -> None:
@@ -418,8 +428,8 @@ def _render_history(trades) -> None:
                                "Lãi/lỗ chốt": "{:+,.0f}"}, na_rep="")
     styler = ui._cellmap(styler, ui._fg_sign, ["Lãi/lỗ chốt"])
     st.dataframe(styler, hide_index=True, width="stretch", column_config={"Mã": ui.CODE_COLUMN})
-    st.download_button("⬇️ Tải CSV", out.to_csv(index=False).encode("utf-8-sig"), file_name="lich_su_lenh.csv",
-                       mime="text/csv", key="pt_dl")
+    st.download_button("Tải CSV", out.to_csv(index=False).encode("utf-8-sig"), file_name="lich_su_lenh.csv",
+                       icon=":material/download:", mime="text/csv", key="pt_dl")
 
 
 # ----------------------------------------------------------------------------- Hiệu suất
@@ -429,22 +439,25 @@ def _render_perf(start_cash, trades, stocks, vnindex, sessions, summ) -> None:
         st.info("Chưa có dữ liệu hiệu suất. Hãy đặt lệnh đầu tiên.")
         return
     vn = vnindex.sort_values("date").drop_duplicates("date", keep="last").set_index("date")["close"].reindex(curve.index).ffill()
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=curve.index, y=curve.values, name="Tài khoản", mode="lines", line=dict(width=2)))
-    vn_ret = None
-    if vn.notna().any() and vn.iloc[0]:
-        fig.add_trace(go.Scatter(x=vn.index, y=vn / vn.iloc[0] * start_cash, name="VNINDEX (quy đổi cùng vốn)",
-                                 mode="lines", line=dict(width=1.5, dash="dot")))
-        vn_ret = (vn.iloc[-1] / vn.iloc[0] - 1) * 100
-    fig.update_layout(height=340, margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h", y=1.1),
-                      yaxis=dict(tickformat=",.0f"), hovermode="x unified")
-    st.plotly_chart(fig, width="stretch")
+    with st.container(border=True, key="card_pt_perf"):
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(x=curve.index, y=curve.values, name="Tài khoản", mode="lines",
+                                 line=dict(width=2.2, color=ui.CHART_PALETTE[0])))
+        vn_ret = None
+        if vn.notna().any() and vn.iloc[0]:
+            fig.add_trace(go.Scatter(x=vn.index, y=vn / vn.iloc[0] * start_cash, name="VNINDEX (quy đổi cùng vốn)",
+                                     mode="lines", line=dict(width=1.6, dash="dot", color=ui.CHART_PALETTE[2])))
+            vn_ret = (vn.iloc[-1] / vn.iloc[0] - 1) * 100
+        ui.plotly_layout(fig, height=340, margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h", y=1.1),
+                         yaxis=dict(tickformat=",.0f"), hovermode="x unified")
+        st.plotly_chart(fig, width="stretch")
 
-    dd = (curve / curve.cummax() - 1) * 100
-    figd = go.Figure(go.Scatter(x=dd.index, y=dd.values, fill="tozeroy", mode="lines", line=dict(width=1, color=DOWN),
-                                name="Sụt giảm từ đỉnh (%)"))
-    figd.update_layout(height=160, margin=dict(l=10, r=10, t=10, b=10), yaxis=dict(ticksuffix="%"), showlegend=False)
-    st.plotly_chart(figd, width="stretch")
+        dd = (curve / curve.cummax() - 1) * 100
+        figd = go.Figure(go.Scatter(x=dd.index, y=dd.values, fill="tozeroy", mode="lines",
+                                    fillcolor="rgba(220,38,38,.14)", line=dict(width=1.3, color=DOWN),
+                                    name="Sụt giảm từ đỉnh (%)"))
+        ui.plotly_layout(figd, height=160, margin=dict(l=10, r=10, t=10, b=10), yaxis=dict(ticksuffix="%"), showlegend=False)
+        st.plotly_chart(figd, width="stretch")
 
     stt = pe.trade_stats(trades)
     mdd = pe.max_drawdown(curve)

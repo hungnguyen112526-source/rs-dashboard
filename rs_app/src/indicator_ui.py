@@ -12,17 +12,17 @@ import streamlit as st
 from . import formula, indicators as I
 
 _CSS = """<style>
-[class*="st-key-indbar_"]{align-items:center;flex-wrap:wrap;gap:6px!important;margin-bottom:2px}
-[class*="st-key-indadd_"] button{border-radius:999px;font-weight:600;padding:2px 12px;min-height:34px}
-[class*="st-key-indchip_"]{width:fit-content!important;flex:0 0 auto!important;align-items:center;gap:0!important;border:1px solid var(--fs-line);border-radius:999px;
- padding:0 2px 0 12px;background:color-mix(in srgb,currentColor 6%,transparent);min-height:34px}
-[class*="st-key-indchip_"] button{padding:0 6px;min-height:30px;border:0;background:transparent}
-[class*="st-key-indchip_"] button:hover{background:rgba(128,128,128,.25)}
+[class*="st-key-indbar_"]{align-items:center;flex-wrap:wrap;gap:6px!important;margin-bottom:4px}
+[class*="st-key-indadd_"] button{border-radius:8px!important;font-weight:600;padding:2px 11px;min-height:34px;font-size:.82rem}
+[class*="st-key-indchip_"]{width:fit-content!important;flex:0 0 auto!important;align-items:center;gap:0!important;border:1px solid var(--fs-line);border-radius:8px;
+ padding:0 3px 0 10px;background:var(--fs-subtle);min-height:34px}
+[class*="st-key-indchip_"] button{padding:0 5px;min-height:28px;border:0;background:transparent;border-radius:6px!important}
+[class*="st-key-indchip_"] button:hover{background:var(--fs-tint)}
 [class*="st-key-indchip_"].ind-off{opacity:.5}
 [class*="st-key-indchip_"].ind-err{border-color:#dc2626}
-[class*="st-key-indname_"] button p{font-size:13px;white-space:nowrap}
-[class*="st-key-indname_"] button::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;
- background:var(--ind-c,#888);margin-right:7px}
+[class*="st-key-indname_"] button p{font-size:.8rem;font-weight:600;white-space:nowrap}
+[class*="st-key-indname_"] button::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
+ background:var(--ind-c,#888);margin-right:6px}
 </style>"""
 
 
@@ -345,7 +345,7 @@ def bar(key: str, username: str | None, ohlcv: pd.DataFrame, vn, in_dialog: bool
 
 # ---------------------------------------------------------------- Trang Quản trị: bật/tắt plugin
 def render_admin_plugins() -> None:
-    with st.expander(f"🧩 Plugin chỉ báo ({len(I.REGISTRY)})", expanded=False):
+    with st.expander(f"Plugin chỉ báo ({len(I.REGISTRY)})", icon=":material/extension:", expanded=False):
         st.caption("Plugin là file .py trong thư mục `rs_app/plugins/` (xem README trong đó). Tắt một plugin ở đây có hiệu lực ngay, "
                    "không cần deploy lại; chỉ báo của người dùng dùng plugin đã tắt sẽ báo lỗi cho tới khi bật lại.")
         for e in I.LOAD_ERRORS:

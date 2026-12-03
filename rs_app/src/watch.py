@@ -35,9 +35,12 @@ def render(stocks: pd.DataFrame, username: str, scores: pd.DataFrame, vol_day: p
         st.warning("Chưa bật Redis (Upstash): danh sách được lưu file cục bộ và có thể mất khi máy chủ khởi động lại.")
     items = auth.get_watchlist(username)
     tickers = sorted(stocks["ticker"].unique())
-    c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
-    pick = c1.selectbox("Thêm mã", tickers, index=None, placeholder="Gõ hoặc chọn mã...", key="wl_add")
-    if c2.button("Thêm", icon=":material/add:", width="stretch", disabled=not pick) and pick:
+    with st.container(key="fbar_watch"):
+        c1, c2 = st.columns([4, 1], vertical_alignment="center")
+        pick = c1.selectbox("Thêm mã", tickers, index=None, placeholder="Gõ hoặc chọn mã cổ phiếu để thêm vào danh sách...",
+                            key="wl_add", label_visibility="collapsed")
+        add_clicked = c2.button("Thêm mã", icon=":material/add:", type="primary", width="stretch", disabled=not pick)
+    if add_clicked and pick:
         if any(i["ticker"] == pick for i in items):
             st.toast(f"{pick} đã có trong danh sách")
         elif len(items) >= auth.MAX_WATCH:
@@ -112,12 +115,17 @@ def _detail(stocks: pd.DataFrame, scores: pd.DataFrame, fin: dict, ticker: str) 
     ])
     tab_chart, tab_over, tab_fin = st.tabs(["Biểu đồ", "Tổng quan", "BCTC"])
     with tab_chart:
-        frame = st.radio("Khung biểu đồ", ["Ngày", "Tuần"], horizontal=True, key=f"wl_tf_{ticker}")
+        tfk = f"wl_tf_{ticker}"
+        frame = st.session_state.get(tfk) or "Ngày"
+
+        def _wl_tf():
+            st.segmented_control("Khung biểu đồ", ["Ngày", "Tuần"], default="Ngày", key=tfk, label_visibility="collapsed")
+
         ohlcv = engine.ohlcv_for(stocks, ticker, "week" if frame == "Tuần" else "day")
         if ohlcv.empty:
             st.info("Không có dữ liệu giá cho mã này.")
         else:
-            ui.price_chart(ohlcv, f"{ticker} — {frame}", key=f"wl_{ticker}_{frame}")
+            ui.price_chart(ohlcv, f"{ticker} — {frame}", key=f"wl_{ticker}_{frame}", lead=_wl_tf)
     with tab_over:
         c1, c2 = st.columns(2)
         hi, lo = close.tail(250).max(), close.tail(250).min()

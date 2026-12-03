@@ -1,4 +1,4 @@
-"""Trang chủ: giới thiệu web + vài số liệu nổi bật lấy trực tiếp từ dữ liệu hiện có."""
+"""Trang chủ: giới thiệu web + số liệu nổi bật + lưới tính năng cân đối."""
 import html
 
 import pandas as pd
@@ -8,50 +8,72 @@ from src import ui
 
 HERO_CSS = """
 <style>
-.home-hero { position: relative; overflow: hidden; padding: 1.7rem 1.8rem 1.5rem; border-radius: 20px; border: 1px solid var(--fs-line);
-  background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--fs-accent) 20%, transparent) 0%, transparent 55%),
-              radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--fs-primary) 22%, transparent) 0%, transparent 60%), var(--fs-card); }
-.home-kicker { font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .74rem; color: var(--fs-muted); }
-.home-title { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 900; letter-spacing: -.05em; line-height: 1.05; margin: .3rem 0 .7rem; }
-.home-title span { background: linear-gradient(90deg, var(--fs-accent), #5ee0b8); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.home-lead { font-size: 1.04rem; line-height: 1.65; max-width: 44rem; opacity: .9; }
-.home-pill { display: inline-flex; align-items: center; gap: .45rem; margin-top: 1rem; padding: .3rem .85rem; border-radius: 999px; font-size: .8rem; font-weight: 700;
-  background: color-mix(in srgb, currentColor 8%, transparent); border: 1px solid var(--fs-line); }
-.home-pill::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--fs-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fs-accent) 25%, transparent); }
+.home-hero {
+  position: relative; overflow: hidden; padding: 1.55rem 1.75rem 1.45rem; border-radius: 16px;
+  border: 1px solid var(--fs-line); margin-bottom: 1rem;
+  background:
+    radial-gradient(95% 130% at 100% 0%, var(--fs-accent-tint) 0%, transparent 58%),
+    radial-gradient(80% 110% at 0% 100%, var(--fs-tint) 0%, transparent 62%),
+    var(--fs-card);
+  box-shadow: var(--fs-card-shadow);
+}
+.home-hero-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; margin-bottom: .55rem; }
+.home-kicker { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .74rem; color: var(--fs-muted); }
+.home-pill {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .24rem .72rem; border-radius: 999px;
+  font-size: .76rem; font-weight: 600; background: var(--fs-subtle); border: 1px solid var(--fs-line); color: var(--fs-text);
+  font-variant-numeric: tabular-nums;
+}
+.home-pill::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--fs-accent);
+  box-shadow: 0 0 0 3px var(--fs-accent-tint);
+}
+.home-title { font-size: clamp(1.85rem, 3.6vw, 2.55rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.12; margin: 0 0 .5rem; color: var(--fs-text); }
+.home-title span { color: var(--fs-accent); }
+.home-lead { font-size: .95rem; line-height: 1.62; max-width: 52rem; color: var(--fs-muted); margin: 0; }
 
-.home-card-title { font-weight: 800; font-size: 1.02rem; letter-spacing: -.02em; display: flex; align-items: center; gap: .55rem; }
-.home-ic { flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 10px; display: grid; place-items: center; color: var(--fs-primary);
-  background: var(--fs-tint); }
-.home-card-text { font-size: .86rem; color: var(--fs-muted); line-height: 1.55; min-height: 5.4em; margin-top: .45rem; }
-.home-step { display: flex; gap: .8rem; align-items: flex-start; margin: .65rem 0; line-height: 1.45; }
-.home-step b.n { flex: 0 0 auto; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--fs-primary), var(--fs-accent)); color: #fff; font-size: .85rem; }
-.home-note { font-size: .8rem; color: var(--fs-muted); line-height: 1.55; margin-top: 1.4rem; }
-[class*="st-key-card_home_f_"] { transition: border-color .15s ease, transform .15s ease; }
+.home-feat-cat { font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--fs-accent); margin-bottom: .35rem; }
+.home-card-title { font-weight: 700; font-size: .98rem; letter-spacing: -.015em; display: flex; align-items: center; gap: .55rem; color: var(--fs-text); }
+.home-ic {
+  flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 9px; display: grid; place-items: center;
+  color: var(--fs-primary); background: var(--fs-tint); border: 1px solid var(--fs-line);
+}
+.home-card-text { font-size: .83rem; color: var(--fs-muted); line-height: 1.55; min-height: 4.1em; margin: .45rem 0 .35rem; }
+.home-box-title { font-size: .96rem; font-weight: 700; color: var(--fs-text); margin: 0 0 .55rem; }
+.home-step { display: flex; gap: .75rem; align-items: flex-start; margin: .55rem 0; font-size: .86rem; line-height: 1.48; color: var(--fs-muted); }
+.home-step b { color: var(--fs-text); font-weight: 600; }
+.home-step span.n {
+  flex: 0 0 auto; width: 1.6rem; height: 1.6rem; border-radius: 7px; display: grid; place-items: center;
+  background: var(--fs-tint); color: var(--fs-primary); font-weight: 700; font-size: .78rem; border: 1px solid var(--fs-line);
+}
+.home-note {
+  font-size: .78rem; color: var(--fs-muted); line-height: 1.55; margin-top: 1.2rem; padding: .7rem .95rem;
+  border-radius: 10px; background: var(--fs-subtle); border: 1px solid var(--fs-line);
+}
+[class*="st-key-card_home_f_"] { transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
 [class*="st-key-card_home_f_"]:hover { border-color: var(--fs-ring) !important; transform: translateY(-2px); }
 </style>
 """
 
 FEATURES = [
-    ("rs", "trend", "Xếp hạng RS", "Điểm sức mạnh giá 1–99 cho từng mã và từng ngành, xem theo ngày hoặc theo tuần."),
-    ("klgd", "activity", "Lọc KLGD", "Tìm các mã có khối lượng giao dịch co dần (TB10 < TB20 < TB30 < TB50) hoặc nở dần (ngược lại)."),
-    ("dongtien", "flow", "Dòng tiền", "Chỉ số tổng hợp có trọng số dòng tiền cho cả thị trường và từng ngành."),
-    ("theodoi", "star", "Theo dõi", "Lưu danh sách mã riêng của bạn kèm ghi chú, xem nhanh RS và biểu đồ."),
-    ("bctc", "file", "BCTC", "Doanh thu, lợi nhuận, cân đối kế toán và lưu chuyển tiền tệ theo quý."),
-    ("tintuc", "news", "Tin tức", "Tin mới từ các nguồn báo, lọc theo chuyên mục và theo mã cổ phiếu."),
-    ("vimo", "globe", "Vĩ mô", "Lãi suất Fed, lạm phát, chỉ báo dẫn dắt, kinh tế Việt Nam và dự báo của Fed."),
-    ("lienthitruong", "globe", "Liên thị trường", "Trái phiếu, cổ phiếu thế giới và ngành Việt Nam, hàng hóa, tiền tệ: xem chung và từng nhóm."),
-    ("sosanh", "activity", "So sánh", "Đặt tối đa 8 chỉ số lên một biểu đồ: chuẩn hóa, tỷ số, chênh lệch và tương quan trượt."),
-    ("lich", "calendar", "Lịch kinh tế", "Các sự kiện kinh tế sắp diễn ra trong nước và thế giới."),
-    ("giaodich", "game", "Giao dịch giả lập", "Tập giao dịch bằng vốn ảo theo giá mới nhất: đặt lệnh, xem danh mục và so hiệu suất với VNINDEX."),
+    ("rs", "trend", "Kỹ thuật", "Xếp hạng RS", "Điểm sức mạnh giá 1–99 cho từng mã và từng ngành, xem theo khung ngày hoặc tuần."),
+    ("dongtien", "flow", "Kỹ thuật", "Chỉ số dòng tiền", "Dòng tiền tổng hợp có trọng số thanh khoản cho toàn thị trường, từng ngành và tập đoàn."),
+    ("klgd", "activity", "Kỹ thuật", "Lọc KLGD", "Sàng lọc cổ phiếu có khối lượng co hẹp tích luỹ hoặc bung nở dòng tiền theo 4 mốc TB."),
+    ("vimo", "globe", "Vĩ mô", "Kinh tế vĩ mô", "Lãi suất điều hành, lạm phát, chỉ báo dẫn dắt kinh tế Mỹ – Việt Nam và dự báo FOMC."),
+    ("lienthitruong", "hub", "Vĩ mô", "Liên thị trường", "Bức tranh chung trái phiếu chính phủ, chứng khoán thế giới, hàng hóa và tỷ giá."),
+    ("sosanh", "compare", "Vĩ mô", "So sánh chuỗi", "Đặt tối đa 8 chỉ số lên cùng biểu đồ: chuẩn hóa gốc 100, Z-score, tỷ số và tương quan trượt."),
+    ("lich", "calendar", "Vĩ mô", "Lịch kinh tế", "Lịch công bố dữ liệu kinh tế quan trọng trong nước và quốc tế theo giờ Việt Nam."),
+    ("tintuc", "news", "Thông tin", "Tin tức tổng hợp", "Điểm tin tài chính – doanh nghiệp tự động gắn nhãn mã cổ phiếu và lọc theo chuyên mục."),
+    ("bctc", "file", "Thông tin", "Báo cáo tài chính", "Kết quả kinh doanh, bảng cân đối, lưu chuyển tiền tệ và chỉ số tài chính theo quý."),
+    ("theodoi", "star", "Cá nhân", "Danh sách theo dõi", "Lưu danh mục quan tâm kèm ghi chú cá nhân, đối chiếu nhanh điểm RS, KLGD và BCTC."),
+    ("giaodich", "game", "Cá nhân", "Giao dịch giả lập", "Thực hành đặt lệnh mua/bán T+2 với vốn ảo sát phí, thuế và giá khớp thị trường."),
 ]
 
-# Các mục lớn của menu (giữ khớp với `sections` trong app.py): (tên mục, [mã trang trong FEATURES])
-SECTIONS = [
-    ("Phân tích kỹ thuật", ["rs", "dongtien", "klgd"]),
-    ("Phân tích vĩ mô", ["vimo", "lienthitruong", "sosanh", "lich"]),
-    ("Tin tức & BCTC", ["tintuc", "bctc"]),
-    ("Cá nhân & thực hành", ["theodoi", "giaodich"]),
+# Ba hàng lấp đầy 100% cột (3 + 4 + 4 = 11 trang), không để cột trống lệch bố cục
+ROWS = [
+    ["rs", "dongtien", "klgd"],
+    ["vimo", "lienthitruong", "sosanh", "lich"],
+    ["tintuc", "bctc", "theodoi", "giaodich"],
 ]
 
 
@@ -70,77 +92,82 @@ def render(user: dict, as_of: str, vnindex: pd.DataFrame, scores: pd.DataFrame, 
     """pages: {url_path: st.Page} để tạo nút chuyển trang."""
     st.html(HERO_CSS)
     name = user.get("fullname") or user.get("username", "")
+    n_ind = len(ind) if ind is not None else 0
     st.html(f"""
     <div class="home-hero">
-      <div class="home-kicker">Xin chào, {html.escape(str(name))}</div>
-      <div class="home-title">Fin<span>Sight</span></div>
-      <div class="home-lead">Bảng xếp hạng sức mạnh giá (RS) của cổ phiếu Việt Nam: nhìn một bảng là biết mã nào, ngành nào đang mạnh hơn
-      thị trường — rồi đào sâu bằng khối lượng, dòng tiền, báo cáo tài chính, tin tức, vĩ mô và trợ lý AI.</div>
-      <div class="home-pill">Dữ liệu giá đến {as_of} · {n_tickers} mã · {len(ind) if ind is not None else 0} ngành</div>
+      <div class="home-hero-top">
+        <div class="home-kicker">Xin chào, {html.escape(str(name))}</div>
+        <div class="home-pill">Dữ liệu đến {html.escape(as_of)} · {n_tickers} mã · {n_ind} ngành</div>
+      </div>
+      <div class="home-title">Fin<span>Sight</span> Terminal</div>
+      <p class="home-lead">Hệ thống phân tích sức mạnh giá tương đối (RS) và dòng tiền cổ phiếu Việt Nam — nhìn nhanh ngành dẫn dắt,
+      lọc cổ phiếu mạnh hơn thị trường, đối chiếu báo cáo tài chính, vĩ mô liên thị trường và hỏi đáp trực tiếp cùng trợ lý AI.</p>
     </div>""")
 
     # ---- Số liệu nổi bật (lấy từ dữ liệu thật) ----
     if scores is not None and not scores.empty and ind is not None and not ind.empty:
         vn = _vnindex_card(vnindex)
         top = ind.iloc[0]
-        cols = st.columns(4)
         tone = "up" if (vn[1] or "").startswith("+") else ("dn" if (vn[1] or "").startswith("-") else "")
         n90 = int((scores["RS"] >= 90).sum())
-        kpis = [
-            ("VN-Index", vn[0], False, (vn[1] or "—") + " so với phiên trước", tone),
-            ("Mã được xếp hạng", f"{len(scores)}", False, "đủ ≥ 120 phiên để tính RS", ""),
-            ("Ngành mạnh nhất", html.escape(str(top["industry"])), True, f"RS ngành {int(top['RS_nganh'])}", "ac"),
-            ("Mã RS ≥ 90", f"{n90}", False, f"{n90 / max(len(scores), 1):.0%} số mã xếp hạng", "ac"),
-        ]
-        for i, (col, (label, value, small, note, t)) in enumerate(zip(cols, kpis)):
-            with col.container(border=True, key=f"card_kpi_{i}_home"):
-                st.html(f'<div class="home-kpi"><div class="home-kpi-label">{label}</div>'
-                        f'<div class="home-kpi-value{" sm" if small else ""}">{value}</div>'
-                        f'<div class="home-chip {t}">{note}</div></div>')
+        ui.kpi_row([
+            ("VN-Index", vn[0], (vn[1] or "—") + " phiên gần nhất", tone),
+            ("Mã đủ chuẩn RS", f"{len(scores):,}", "Lịch sử ≥ 120 phiên", ""),
+            ("Ngành dẫn dắt", str(top["industry"]), f"RS ngành {int(top['RS_nganh'])}", "ac"),
+            ("Cổ phiếu RS ≥ 90", f"{n90}", f"Top {n90 / max(len(scores), 1):.0%} toàn thị trường", "ac"),
+        ], tag="hm")
 
-        ui.section("Nổi bật hôm nay")
-        c1, c2 = st.columns(2)
+        ui.section("Tâm điểm thị trường hôm nay")
+        c1, c2 = st.columns(2, gap="medium")
         with c1.container(border=True, key="card_home_ind"):
-            st.markdown("**5 ngành mạnh nhất** (RS ngành, khung ngày)")
-            v = ind.head(5).rename(columns={"industry": "Ngành", "RS_nganh": "RS ngành"})[["Ngành", "RS ngành"]]
-            st.dataframe(v, hide_index=True, width="stretch",
+            st.markdown("**Top 5 ngành mạnh nhất** · *Khung ngày*")
+            v = ind.head(5).rename(columns={"industry": "Ngành", "RS_nganh": "RS ngành", "so_ma": "Số mã"})
+            cols_keep = [c for c in ("Ngành", "Số mã", "RS ngành") if c in v.columns]
+            st.dataframe(v[cols_keep], hide_index=True, width="stretch",
                          column_config={"RS ngành": st.column_config.ProgressColumn("RS ngành", min_value=1, max_value=99, format="%d")})
         with c2.container(border=True, key="card_home_stk"):
-            st.markdown("**5 cổ phiếu RS cao nhất** (khung ngày)")
+            st.markdown("**Top 5 cổ phiếu dẫn đầu RS** · *Khung ngày*")
             v = scores.head(5).rename(columns={"ticker": "Mã", "industry": "Ngành"})[["Mã", "Ngành", "RS"]]
             st.dataframe(v, hide_index=True, width="stretch",
-                         column_config={"RS": st.column_config.ProgressColumn("RS", min_value=1, max_value=99, format="%d")})
+                         column_config={"Mã": ui.CODE_COLUMN, "RS": ui.RS_COLUMN})
 
-    # ---- Web có những gì ----
-    ui.section("Web có những gì")
+    # ---- Danh mục công cụ phân tích (Bento Grid 3 hàng lấp đầy cột) ----
+    ui.section("Không gian phân tích")
     by_path = {f[0]: f for f in FEATURES}
-    for section_name, paths in SECTIONS:
-        st.markdown(f"**{section_name}**")
-        cols = st.columns(4)
-        for col, (path, icon, title, text) in zip(cols, [by_path[p] for p in paths]):
+    for row_paths in ROWS:
+        cols = st.columns(len(row_paths), gap="medium")
+        for col, path in zip(cols, row_paths):
+            _, icon, cat_badge, title, text = by_path[path]
             with col.container(border=True, key=f"card_home_f_{path}"):
-                st.html(f'<div class="home-card-title"><span class="home-ic fs-ic">{ui.icon_svg(icon)}</span>{title}</div><div class="home-card-text">{text}</div>')
+                st.html(
+                    f'<div class="home-feat-cat">{html.escape(cat_badge)}</div>'
+                    f'<div class="home-card-title"><span class="home-ic fs-ic">{ui.icon_svg(icon)}</span>{html.escape(title)}</div>'
+                    f'<div class="home-card-text">{html.escape(text)}</div>'
+                )
                 page = pages.get(path)
                 if page is not None:
-                    st.page_link(page, label="Mở trang", icon=":material/arrow_forward:", width="stretch")
+                    st.page_link(page, label="Mở công cụ", icon=":material/arrow_forward:", width="stretch")
 
-    # ---- RS là gì + cách dùng ----
-    left, right = st.columns([3, 2])
+    # ---- Phương pháp RS & Quy trình sử dụng ----
+    ui.section("Phương pháp & Quy trình")
+    left, right = st.columns([3, 2], gap="medium")
     with left.container(border=True, key="card_home_rs"):
-        st.markdown("##### RS là gì?")
+        st.html('<div class="home-box-title">Chỉ số RS (Relative Strength) được tính thế nào?</div>')
         st.markdown(
-            "**RS (Relative Strength)** là điểm từ **1 đến 99** cho biết cổ phiếu tăng giá mạnh hay yếu so với các mã còn lại. "
-            "RS 90 nghĩa là mã đó đang tốt hơn khoảng 90% số mã khác.\n\n"
-            "Cách tính: lấy mức tăng giá của 4 khối thời gian gần nhất (mỗi khối 30 phiên với khung ngày, 20 tuần với khung tuần), "
-            "cộng lại với trọng số **0,4 · 0,3 · 0,2 · 0,1** (khối gần nhất nặng nhất), rồi xếp hạng toàn thị trường. "
-            "Điểm của ngành là trung bình điểm các mã trong ngành, cũng được xếp hạng 1–99.")
+            "**RS (1–99)** đo sức mạnh tăng giá tương đối của một cổ phiếu so với toàn bộ thị trường. "
+            "Ví dụ **RS = 92** nghĩa là cổ phiếu đó đang có hiệu suất giá vượt trội hơn 92% số mã trên sàn.\n\n"
+            "- **Công thức trọng số:** Lấy biến động giá của 4 chu kỳ liên tiếp (mỗi chu kỳ 30 phiên cho khung Ngày, "
+            "hoặc 20 tuần cho khung Tuần) nhân trọng số **40% · 30% · 20% · 10%** (ưu tiên giai đoạn gần nhất).\n"
+            "- **Xếp hạng ngành:** Điểm thô trung bình của các mã trong cùng nhóm ngành, quy đổi sang thang phân vị 1–99."
+        )
     with right.container(border=True, key="card_home_how"):
-        st.markdown("##### Dùng thế nào?")
         st.html("""
-        <div class="home-step"><b class="n">1</b><div><b>Xem RS</b><br>Tìm ngành và mã có điểm cao.</div></div>
-        <div class="home-step"><b class="n">2</b><div><b>Lọc KLGD, xem dòng tiền</b><br>Kiểm tra lượng mua bán và tiền đang vào đâu.</div></div>
-        <div class="home-step"><b class="n">3</b><div><b>Đối chiếu BCTC, tin tức</b><br>Xem doanh nghiệp phía sau con số.</div></div>
-        <div class="home-step"><b class="n">4</b><div><b>Hỏi AI</b><br>Bấm nút 💬 góc dưới phải để hỏi bằng tiếng Việt.</div></div>""")
+        <div class="home-box-title">Quy trình lọc cổ phiếu 4 bước</div>
+        <div class="home-step"><span class="n">1</span><div><b>Chọn ngành &amp; mã dẫn dắt</b> — Ưu tiên nhóm ngành có RS cao và cổ phiếu RS ≥ 80.</div></div>
+        <div class="home-step"><span class="n">2</span><div><b>Kiểm tra KLGD &amp; dòng tiền</b> — Tìm vùng tích luỹ cạn cung hoặc phiên tiền vào.</div></div>
+        <div class="home-step"><span class="n">3</span><div><b>Đối chiếu BCTC &amp; vĩ mô</b> — Đánh giá nền tảng lợi nhuận và bối cảnh lãi suất, tỷ giá.</div></div>
+        <div class="home-step"><span class="n">4</span><div><b>Tra cứu nhanh bằng AI</b> — Bấm nút <b>Hỏi AI</b> góc dưới phải để tổng hợp số liệu tức thì.</div></div>""")
 
-    st.html('<div class="home-note">Thông tin trên web chỉ để tham khảo, không phải khuyến nghị mua hay bán. Dữ liệu lấy từ nguồn bên ngoài '
-            'nên có thể chậm hoặc sai sót; trợ lý AI cũng có thể nhầm — hãy đối chiếu với bảng số liệu trước khi quyết định.</div>')
+    st.html('<div class="home-note"><b>Lưu ý miễn trừ trách nhiệm:</b> Mọi dữ liệu và phân tích trên FinSight chỉ phục vụ mục đích tra cứu '
+            'và sàng lọc thông tin, không phải khuyến nghị mua/bán chứng khoán. Dữ liệu tổng hợp tự động có thể trễ hoặc sai số; '
+            'vui lòng kiểm chứng trước khi ra quyết định đầu tư.</div>')

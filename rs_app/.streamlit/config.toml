@@ -1,22 +1,22 @@
-# Giao diện FinSight: bảng màu lấy từ logo (navy + xanh lục), thẻ bo 12-14px, nút bo 10px, font Pretendard.
+# Giao diện FinSight: bảng màu lấy từ logo (Navy + Emerald), nền phân lớp rõ nét cho cả Sáng & Tối, font Be Vietnam Pro.
 # Người dùng đổi sáng/tối bằng menu ⋮ (góc trên phải) → Settings → Theme.
 [theme]
 primaryColor = "#14305A"
-# Pretendard (hỗ trợ đủ dấu tiếng Việt); tải theo từng phần nhỏ nên nhẹ. Thiếu mạng thì dùng font hệ thống.
-font = "Pretendard Variable:https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css, sans-serif"
+# Be Vietnam Pro (tối ưu dấu tiếng Việt, hiện đại, thoáng mắt); thiếu mạng thì tự lui về font hệ thống.
+font = "Be Vietnam Pro:https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap, sans-serif"
 baseRadius = "medium"
 
 [theme.light]
 primaryColor = "#14305A"
-backgroundColor = "#F5F7FA"
+backgroundColor = "#F4F6F9"
 secondaryBackgroundColor = "#FFFFFF"
-textColor = "#10223F"
+textColor = "#0F1E36"
 
 [theme.dark]
-primaryColor = "#4C86E8"
-backgroundColor = "#0B1220"
-secondaryBackgroundColor = "#111A2C"
-textColor = "#E8EDF5"
+primaryColor = "#3B82F6"
+backgroundColor = "#0B111E"
+secondaryBackgroundColor = "#111A2E"
+textColor = "#E6ECF5"
 
 [client]
 toolbarMode = "auto"

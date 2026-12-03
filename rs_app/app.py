@@ -26,12 +26,14 @@ except ImportError:      # thiếu file giao dịch giả lập thì chỉ trang
     paper = paper_engine = None
 
 ASSETS = next((d for d in (ROOT / "assets", ROOT.parent / "assets") if d.is_dir()), ROOT / "assets")
-_FAVICON, _LOGO, _ICON = ASSETS / "favicon-192.png", ASSETS / "logo-mark.png", ASSETS / "logo-mark.png"   # chỉ biểu tượng, không chữ
+_CLEAN = ASSETS / "logo-clean.png"
+_FAVICON = _CLEAN if _CLEAN.is_file() else ASSETS / "favicon-192.png"
+_LOGO = _ICON = _CLEAN if _CLEAN.is_file() else ASSETS / "logo-mark.png"
 # thiếu file ảnh thì dùng emoji / bỏ logo sidebar, không để app sập
 st.set_page_config(page_title="FinSight", page_icon=str(_FAVICON) if _FAVICON.is_file() else "📈",
                    layout="wide", initial_sidebar_state="auto")
 if _LOGO.is_file():
-    st.logo(str(_LOGO), size="large", icon_image=str(_ICON) if _ICON.is_file() else None)
+    st.logo(str(_LOGO), size="medium", icon_image=str(_ICON) if _ICON.is_file() else None)
 ui.apply_css()
 
 auth.ensure_admin()
@@ -68,34 +70,37 @@ stocks, vnindex = load_all(str(data_path), MTIME)
 as_of = f"{stocks['date'].max():%d/%m/%Y}"
 ui.set_chart_context(vnindex)   # chỉ báo dùng được biến vnindex ở mọi biểu đồ giá
 
-# ---- Sidebar: menu (trên), mốc dữ liệu, thẻ người dùng, nút Thoát (dưới cùng) ----
+# ---- Sidebar: thương hiệu (trên), menu thu gọn theo nhóm, mốc dữ liệu & thẻ người dùng tích hợp nút Thoát ----
 with st.sidebar:
+    ui.render_sidebar_brand()
     nav_slot = st.container(key="side_nav")     # menu mục lục: được vẽ ở cuối file (cần có `sections` trước)
+
+    st.html(f'<div class="side-status"><span class="side-dot"></span>'
+            f'<span>Dữ liệu đến <b>{html.escape(as_of)}</b> · {stocks["ticker"].nunique()} mã</span></div>')
+
     with st.container(key="side_foot"):
-        st.caption(f"Dữ liệu đến {as_of} · {stocks['ticker'].nunique()} mã")
         _src = pages_extra.load_json("price_source_log.json")     # do fetch_data.py ghi (nguồn giá của từng mã)
         if isinstance(_src, dict) and _src.get("counts"):
             _c = _src["counts"]
-            st.caption(f"Nguồn giá: TradingView {_c.get('tv', 0)} · vnstock {_c.get('vnstock', 0)}"
-                       + (" · TradingView đang tắt" if _src.get("tv_disabled") else "")
-                       + (f" · cập nhật {_src['updated_at']}" if _src.get("updated_at") else ""))
-            if is_admin:
-                _fb = {t: v for t, v in (_src.get("tickers") or {}).items() if v.get("source") != "tv"}
-                if _fb or _src.get("tv_disabled"):
-                    with st.expander(f"Mã dùng nguồn dự phòng ({len(_fb)})"):
+            with st.expander("Nguồn cấp dữ liệu giá"):
+                st.caption(f"TradingView: **{_c.get('tv', 0)}** · vnstock: **{_c.get('vnstock', 0)}**"
+                           + (" · TradingView đang tắt" if _src.get("tv_disabled") else "")
+                           + (f"\n\nCập nhật: {_src['updated_at']}" if _src.get("updated_at") else ""))
+                if is_admin:
+                    _fb = {t: v for t, v in (_src.get("tickers") or {}).items() if v.get("source") != "tv"}
+                    if _fb or _src.get("tv_disabled"):
                         if _src.get("tv_disabled_reason"):
-                            st.caption(f"Lý do TradingView tắt: {_src['tv_disabled_reason']}")
+                            st.caption(f"Lý do TV tắt: {_src['tv_disabled_reason']}")
                         for t, v in list(_fb.items())[:60]:
                             st.caption(f"**{t}** · {v.get('source')} · {v.get('note', '')}")
 
     _disp = str(user.get("fullname") or user["username"])
     with st.container(key="side_user"):
-        st.html(f'<div class="side-id"><div class="side-av">{html.escape(_disp[:1].upper())}</div>'
-                f'<div><div class="side-name">{html.escape(_disp)}</div>'
-                f'<span class="side-role">{"Quản trị" if is_admin else "Thành viên"}</span></div></div>')
-
-    with st.container(key="side_logout"):
-        if st.button("Thoát", icon=":material/logout:", width="stretch", key="logout_btn"):
+        u_col, out_col = st.columns([4.2, 1], vertical_alignment="center", gap="xxsmall")
+        u_col.html(f'<div class="side-id"><div class="side-av">{html.escape(_disp[:1].upper())}</div>'
+                   f'<div><div class="side-name">{html.escape(_disp)}</div>'
+                   f'<span class="side-role">{"Quản trị" if is_admin else "Thành viên"}</span></div></div>')
+        if out_col.button("", icon=":material/logout:", help="Đăng xuất", type="tertiary", key="logout_btn"):
             auth.logout()
 
 
@@ -223,20 +228,21 @@ def tbl_dims(n_rows: int) -> dict:
 
 
 def frame_filters(with_near: bool = False, key: str = "f"):
-    """Thanh lọc 1 hàng (khung thời gian · mã gần đạt · cỡ bảng · tìm kiếm) trong một khối gọn."""
+    """Thanh lọc 1 hàng đồng bộ chiều cao (khung thời gian · mã gần đạt · cỡ bảng · tìm kiếm)."""
     with st.container(key=f"fbar_{key}"):
-        widths = [2, 3, 1.4, 4] if with_near else [2, 1.4, 4]
-        cols = st.columns(widths, vertical_alignment="bottom")
-        frame = cols[0].segmented_control("Khung", ["Ngày", "Tuần"], default="Ngày", key=f"{key}_frame") or "Ngày"
+        widths = [1.8, 2.8, 1.3, 4.1] if with_near else [1.8, 1.3, 4.5]
+        cols = st.columns(widths, vertical_alignment="center")
+        frame = cols[0].segmented_control("Khung", ["Ngày", "Tuần"], default="Ngày", key=f"{key}_frame",
+                                          label_visibility="collapsed") or "Ngày"
         near = False
         if with_near:
             near = cols[1].toggle("Hiện cả mã gần đạt (3/4 mốc)", key=f"{key}_near",
                                   help=f"{tb_rule('down')} nhưng chưa < TB{W[3]}")
-        with cols[-2].popover("Bảng", icon=":material/tune:", width="stretch"):
+        with cols[-2].popover("Cỡ bảng", icon=":material/tune:", width="stretch"):
             st.segmented_control("Cỡ bảng", list(TBL_SIZES), default="Vừa", key="tbl_size",
                                  help="Phóng to bảng: tăng chiều cao và độ cao dòng để xem được nhiều mã hơn một lúc")
-        q = cols[-1].text_input("Tìm kiếm", placeholder="Lọc theo mã hoặc ngành", icon=":material/search:", key=f"{key}_q",
-                                label_visibility="collapsed").strip().lower()
+        q = cols[-1].text_input("Tìm kiếm", placeholder="Lọc nhanh theo mã hoặc ngành...", icon=":material/search:",
+                                key=f"{key}_q", label_visibility="collapsed").strip().lower()
     return frame, near, q
 
 
@@ -463,13 +469,17 @@ sections = {
     "Phân tích kỹ thuật": [_P["rs"], _P["dongtien"], _P["klgd"]],
     "Phân tích vĩ mô": [_P["vimo"], _P["lienthitruong"], _P["sosanh"], _P["lich"]],
     "Tin tức & BCTC": [_P["tintuc"], _P["bctc"]],
-    "Theo dõi": [_P["theodoi"]],
-    "Giao dịch giả lập": [_P["giaodich"]],
+    "Cá nhân & thực hành": [_P["theodoi"], _P["giaodich"]],
 }
 if is_admin:
-    sections["Quản trị"] = [st.Page(page_admin, title="Quản trị", icon=":material/shield_person:", url_path="admin")]
+    sections["Quản trị"] = [st.Page(page_admin, title="Quản trị hệ thống", icon=":material/shield_person:", url_path="admin")]
 PAGE_BY_PATH = {p.url_path: p for group in sections.values() for p in group}
-SECTION_ICONS = {"Phân tích kỹ thuật": ":material/candlestick_chart:", "Phân tích vĩ mô": ":material/public:", "Tin tức & BCTC": ":material/newspaper:"}
+SECTION_ICONS = {
+    "Phân tích kỹ thuật": ":material/candlestick_chart:",
+    "Phân tích vĩ mô": ":material/public:",
+    "Tin tức & BCTC": ":material/newspaper:",
+    "Cá nhân & thực hành": ":material/bookmarks:",
+}
 
 
 def render_nav(groups: dict, container, current) -> None:

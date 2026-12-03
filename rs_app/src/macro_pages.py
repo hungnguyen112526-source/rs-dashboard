@@ -115,12 +115,13 @@ def _yield_curve_card(bonds: dict) -> None:
         ui.section("Đường cong lợi suất theo quốc gia")
         st.caption("Điểm dữ liệu mới nhất của từng kỳ hạn. Đường dốc xuống (2Y cao hơn 10Y) thường là tín hiệu đảo ngược đường cong.")
         fig = go.Figure()
-        for country, d in rows.items():
+        for i, (country, d) in enumerate(rows.items()):
             xs = [t for _, t in C.BOND_TENORS if t in d]
-            fig.add_trace(go.Scatter(x=xs, y=[d[t][0] for t in xs], mode="lines+markers", name=country))
-        fig.update_layout(height=340, margin=dict(l=10, r=10, t=10, b=10), yaxis_title="%", hovermode="x unified",
-                          legend=dict(orientation="h", y=-0.2))
-        PX._style_axes(fig, weekend_gaps=False)
+            fig.add_trace(go.Scatter(x=xs, y=[d[t][0] for t in xs], mode="lines+markers", name=country,
+                                     line=dict(color=ui.CHART_PALETTE[i % len(ui.CHART_PALETTE)], width=2.2),
+                                     marker=dict(size=7)))
+        ui.plotly_layout(fig, height=340, weekend_gaps=False, margin=dict(l=10, r=10, t=10, b=10),
+                         yaxis_title="%", hovermode="x unified", legend=dict(orientation="h", y=-0.2))
         st.plotly_chart(fig, width="stretch", key="mkt_curve_fig")
         spr = [{"Quốc gia": c, "2Y (%)": d.get("2Y", (None,))[0], "10Y (%)": d.get("10Y", (None,))[0],
                 "30Y (%)": d.get("30Y", (None,))[0],
@@ -173,7 +174,7 @@ def _tab_group(cat: C.Catalog, macro: dict, cat_name: str, ukey: str, default_pi
 
 
 def render_markets(cat: C.Catalog, macro: dict, bonds: dict, world: dict, vnindex: pd.DataFrame) -> None:
-    ui.page_header("globe", "Liên thị trường", "Trái phiếu, cổ phiếu, hàng hóa và tiền tệ: nhìn chung và đi sâu từng nhóm")
+    ui.page_header("hub", "Liên thị trường", "Trái phiếu, cổ phiếu, hàng hóa và tiền tệ: nhìn chung và đi sâu từng nhóm")
     views = ["Tổng quan", "Trái phiếu", "Cổ phiếu", "Hàng hóa", "Tiền tệ"]
     view = st.segmented_control("Nhóm", views, default="Tổng quan", key="mkt_view", label_visibility="collapsed") or "Tổng quan"
     if view == "Tổng quan":
@@ -216,7 +217,7 @@ def _window(rng: str, end: pd.Timestamp):
 
 
 def render_compare(cat: C.Catalog, username: str) -> None:
-    ui.page_header("trend", "So sánh liên thị trường",
+    ui.page_header("compare", "So sánh liên thị trường",
                    "Đặt nhiều chỉ số lên cùng một biểu đồ: chuẩn hóa, tỷ số, chênh lệch và tương quan")
     if not cat.meta:
         st.warning("Chưa có dữ liệu để so sánh.")
@@ -433,7 +434,7 @@ def _view_corr(cat: C.Catalog, df: pd.DataFrame, keys: list, freqs: dict, kinds:
         fig = go.Figure(go.Heatmap(z=cm.values, x=labels, y=labels, zmin=-1, zmax=1, colorscale="RdBu", reversescale=True,
                                    text=[[f"{v:.2f}" if pd.notna(v) else "" for v in row] for row in cm.values],
                                    texttemplate="%{text}", hovertemplate="%{y} / %{x}: %{z:.2f}<extra></extra>"))
-        fig.update_layout(height=max(320, 70 * len(labels)), margin=dict(l=10, r=10, t=10, b=10))
+        ui.plotly_layout(fig, height=max(320, 68 * len(labels)), margin=dict(l=10, r=10, t=10, b=10))
         fig.update_yaxes(autorange="reversed")
         st.markdown("**Ma trận tương quan toàn kỳ đã chọn**")
         st.plotly_chart(fig, width="stretch", key=f"cmp_heat_{sig}")

@@ -65,24 +65,30 @@ SUGGESTIONS = ["Tóm tắt thị trường phiên gần nhất", "Ngành nào đ
 
 CSS = """
 <style>
-/* Khung chat AI nổi. Màu nền đặt đục (không trong suốt) để đọc rõ trên mọi trang. */
-/* bottom: chừa chỗ cho nhãn "Manage app"/huy hiệu của Streamlit Cloud ở góc dưới phải */
+/* Khung chat AI nổi đồng bộ bảng màu FinSight */
 [class*="st-key-ai_fab"] { position: fixed; right: 20px; bottom: 84px; z-index: 1000; width: auto !important; }
-[class*="st-key-ai_fab"] button { border-radius: 999px !important; padding: .55rem 1.1rem; font-weight: 800;
-   background: var(--fs-primary) !important; color: #fff !important; border: 0 !important;
-   box-shadow: 0 14px 30px -10px var(--fs-shadow); }
-[class*="st-key-ai_panel_"] { position: fixed; right: 20px; bottom: 84px; z-index: 1000; max-width: calc(100vw - 24px);
-   border-radius: 22px; padding: .7rem .8rem .5rem; background: var(--ai-bg, #fff) !important;
-   border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-   box-shadow: 0 30px 70px -20px rgba(20,15,50,.55); max-height: calc(100vh - 150px); overflow-y: auto; }
+[class*="st-key-ai_fab"] button {
+   border-radius: 999px !important; padding: .5rem 1.05rem; font-weight: 700; font-size: .88rem;
+   background: linear-gradient(135deg, var(--fs-primary), var(--fs-accent)) !important; color: #fff !important; border: 0 !important;
+   box-shadow: 0 12px 26px -8px var(--fs-btn-shadow, rgba(20,48,90,.4));
+}
+[class*="st-key-ai_panel_"] {
+   position: fixed; right: 20px; bottom: 84px; z-index: 1000; max-width: calc(100vw - 24px);
+   border-radius: 18px; padding: .65rem .8rem .5rem; background: var(--ai-bg, var(--fs-card)) !important;
+   border: 1px solid var(--fs-line-strong, rgba(148,163,184,.22));
+   box-shadow: 0 24px 60px -16px rgba(10,18,36,.5); max-height: calc(100vh - 140px); overflow-y: auto;
+}
 .st-key-ai_panel_s { width: 340px; } .st-key-ai_panel_m { width: 420px; } .st-key-ai_panel_l { width: 560px; }
+.ai-head-title { display: flex; align-items: center; gap: .45rem; font-weight: 700; font-size: .95rem; letter-spacing: -.015em; color: var(--fs-text); }
+.ai-head-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fs-accent); box-shadow: 0 0 0 3px var(--fs-accent-tint); }
 [class*="st-key-ai_panel_"] [data-testid="stChatInput"] { border-radius: 999px; }
-[class*="st-key-ai_panel_"] h4 { margin: 0 !important; font-size: 1rem; letter-spacing: -.02em; }
-[class*="st-key-ai_panel_"] [data-testid="stCaptionContainer"] { line-height: 1.35; }
+[class*="st-key-ai_panel_"] [data-testid="stCaptionContainer"] { line-height: 1.38; font-size: .74rem; }
 [class*="st-key-ai_panel_"] [data-testid="stChatMessage"] { padding: .35rem .2rem; }
-[class*="st-key-ai_sug"] button { text-align: left; justify-content: flex-start; font-weight: 600; font-size: .82rem; }
+[class*="st-key-ai_sug"] button {
+   text-align: left; justify-content: flex-start; font-weight: 500; font-size: .81rem; min-height: 34px;
+   background: var(--fs-subtle) !important; border: 1px solid var(--fs-line) !important;
+}
 @media (max-width: 640px) {
-  /* CSS chung của app xếp cột dọc trên điện thoại -> giữ hàng nút của khung chat nằm ngang */
   [data-testid="stMain"] [class*="st-key-ai_panel_"] [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; }
   [data-testid="stMain"] [class*="st-key-ai_panel_"] [data-testid="stColumn"] { min-width: 0 !important; flex: 0 0 auto !important; width: auto !important; }
   [data-testid="stMain"] [class*="st-key-ai_panel_"] [data-testid="stColumn"]:first-child { flex: 1 1 auto !important; }
@@ -382,13 +388,13 @@ def _widget(data: AIData, username: str, page: str) -> None:
     tools = AITools(data)
 
     with st.container(key=f"ai_panel_{size}"):
-        h = st.columns([5, 1, 1, 1, 1], vertical_alignment="center", gap="xxsmall")
-        h[0].markdown("#### 🤖 Trợ lý dữ liệu")
-        h[1].button("↔️", key="ai_size_btn", on_click=_cycle_size, help="Đổi cỡ khung", type="tertiary")
-        h[2].button("🗑️", key="ai_clear_btn", on_click=_clear, args=(username,), help="Xoá cuộc trò chuyện", type="tertiary")
-        h[3].button("⚙️", key="ai_settings_btn", on_click=_set, args=("ai_settings", not ss.get("ai_settings", False)),
+        h = st.columns([5.2, 1, 1, 1, 1], vertical_alignment="center", gap="xxsmall")
+        h[0].html('<div class="ai-head-title"><span class="ai-head-dot"></span>Trợ lý dữ liệu AI</div>')
+        h[1].button("", icon=":material/aspect_ratio:", key="ai_size_btn", on_click=_cycle_size, help="Đổi cỡ khung", type="tertiary")
+        h[2].button("", icon=":material/delete_sweep:", key="ai_clear_btn", on_click=_clear, args=(username,), help="Xoá cuộc trò chuyện", type="tertiary")
+        h[3].button("", icon=":material/tune:", key="ai_settings_btn", on_click=_set, args=("ai_settings", not ss.get("ai_settings", False)),
                     help="Cài đặt: API key riêng", type="tertiary")
-        h[4].button("✕", key="ai_close_btn", on_click=_set, args=("ai_open", False), help="Thu gọn", type="tertiary")
+        h[4].button("", icon=":material/close:", key="ai_close_btn", on_click=_set, args=("ai_open", False), help="Thu gọn", type="tertiary")
 
         pending = ss.pop("ai_pending", None)
         with st.container(height=height, border=False):
@@ -460,5 +466,5 @@ def _with_status(gen: Iterator[str], status) -> Iterator[str]:
 def render(data: AIData, username: str, page: str = "") -> None:
     """Gọi 1 lần ở app.py sau khi đăng nhập. Chỉ hiện bong bóng 💬; bấm để mở khung chat."""
     dark = getattr(getattr(st.context, "theme", None), "type", "light") == "dark"
-    st.html(CSS + f"<style>:root {{ --ai-bg: {'#13141C' if dark else '#FFFFFF'}; }}</style>")
+    st.html(CSS + f"<style>:root {{ --ai-bg: {'#121C2E' if dark else '#FFFFFF'}; }}</style>")
     _widget(data, username, page)

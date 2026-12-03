@@ -135,17 +135,19 @@ def render_news(news, username: str | None = None):
         st.session_state["news_src"] = [x for x in (saved or []) if x in sources] or sources
     else:
         st.session_state["news_src"] = [x for x in st.session_state["news_src"] if x in sources]
-    s1, s2 = st.columns([5, 1], vertical_alignment="bottom")
-    picked = s1.multiselect("Trang báo theo dõi", sources, key="news_src",
-                            format_func=lambda k: f"{k} ({counts[k]})", placeholder="Chọn trang báo...")
-    if username and s2.button("Lưu", icon=":material/save:", width="stretch", help="Lưu các trang báo đang chọn làm mặc định của bạn"):
-        auth.set_pref(username, "news_sources", picked)
-        st.toast("Đã lưu các trang báo theo dõi")
 
-    c1, c2 = st.columns([3, 2], vertical_alignment="bottom")
-    cat = c1.pills("Chuyên mục", ["Tất cả"] + list(cats), default="Tất cả", key="news_cat") or "Tất cả"
-    q = c2.text_input("Tìm kiếm", placeholder="Từ khoá hoặc mã (VD: VIC, ngân hàng, Fed...)", icon=":material/search:", key="news_q",
-                      label_visibility="collapsed").strip().lower()
+    with st.container(key="fbar_news"):
+        s1, s2 = st.columns([5, 1], vertical_alignment="bottom")
+        picked = s1.multiselect("Trang báo theo dõi", sources, key="news_src",
+                                format_func=lambda k: f"{k} ({counts[k]})", placeholder="Chọn trang báo...")
+        if username and s2.button("Lưu nguồn", icon=":material/save:", width="stretch", help="Lưu các trang báo đang chọn làm mặc định của bạn"):
+            auth.set_pref(username, "news_sources", picked)
+            st.toast("Đã lưu các trang báo theo dõi")
+
+        c1, c2 = st.columns([3.2, 2], vertical_alignment="bottom")
+        cat = c1.pills("Chuyên mục", ["Tất cả"] + list(cats), default="Tất cả", key="news_cat") or "Tất cả"
+        q = c2.text_input("Tìm kiếm", placeholder="Từ khoá hoặc mã (VD: VIC, ngân hàng, Fed...)", icon=":material/search:", key="news_q",
+                          label_visibility="collapsed").strip().lower()
 
     def hit(a):
         if (a.get("source") or "Khác") not in picked:
@@ -163,23 +165,34 @@ def render_news(news, username: str | None = None):
         st.session_state["news_sig"], st.session_state["news_n"] = sig, NEWS_PAGE
     n = st.session_state.setdefault("news_n", NEWS_PAGE)
 
-    st.caption(f"{len(rows)} bài")
+    st.caption(f"Hiển thị {min(len(rows), n)} / {len(rows)} bài viết")
     if not rows:
         st.info("Không có bài nào khớp bộ lọc hiện tại.")
         return
-    for i, a in enumerate(rows[:n]):
-        url = _safe_url(a.get("link"))
-        title = _md(a.get("title") or "(không có tiêu đề)")
-        tag_list = [str(t) for t in (a.get("tickers") or []) if re.fullmatch(r"[A-Z0-9]{2,6}", str(t))]
-        parts = [str(v) for v in (a.get("source"), a.get("category"), a.get("published_at")) if v]
-        meta = "".join(("<span class='news-src'>" if j == 0 else "<span>") + _html.escape(x) + "</span>" for j, x in enumerate(parts))
-        meta += "".join("<span class='news-tag'>" + _html.escape(t) + "</span>" for t in tag_list)
-        with st.container(border=True, key=f"news_item_{i}"):
-            st.markdown(f"**[{title}]({url})**" if url else f"**{title}**")
-            st.html(f'<div class="news-meta">{meta}</div>')
+    visible = rows[:n]
+    for base_i in range(0, len(visible), 2):
+        pair = visible[base_i:base_i + 2]
+        cols = st.columns(2, gap="medium")
+        for offset, a in enumerate(pair):
+            idx_card = base_i + offset
+            url = _safe_url(a.get("link"))
+            raw_title = _html.escape(str(a.get("title") or "(không có tiêu đề)"))
+            title_html = f'<a href="{url}" target="_blank" rel="noopener noreferrer">{raw_title}</a>' if url else raw_title
+            tag_list = [str(t) for t in (a.get("tickers") or []) if re.fullmatch(r"[A-Z0-9]{2,6}", str(t))]
+            parts = [str(v) for v in (a.get("source"), a.get("category"), a.get("published_at")) if v]
+            meta = "<span class='news-dot'>·</span>".join(
+                (f"<span class='news-src'>{_html.escape(x)}</span>" if j == 0 else f"<span>{_html.escape(x)}</span>")
+                for j, x in enumerate(parts)
+            )
+            if tag_list:
+                meta += " " + "".join(f"<span class='news-tag'>{_html.escape(t)}</span>" for t in tag_list)
+            summ_html = ""
             if a.get("summary"):
-                summ = str(a["summary"])
-                st.markdown(_md(summ if len(summ) <= 400 else summ[:397] + "..."))
+                summ = str(a["summary"]).strip()
+                summ_html = f'<p class="news-sum">{_html.escape(summ if len(summ) <= 360 else summ[:357] + "...")}</p>'
+            with cols[offset].container(border=True, key=f"card_news_{idx_card}"):
+                st.html(f'<div class="news-card-title">{title_html}</div>'
+                        f'<div class="news-meta">{meta}</div>{summ_html}')
     if len(rows) > n and st.button(f"Xem thêm ({len(rows) - n} bài)", icon=":material/expand_more:", key="news_more", width="stretch"):
         st.session_state["news_n"] = n + NEWS_PAGE
         st.rerun()
@@ -221,18 +234,19 @@ def render_flow(stocks: pd.DataFrame, vnindex: pd.DataFrame, path_str: str, mtim
     groups = sorted(stocks["nhom"].dropna().unique()) if "nhom" in stocks.columns else []
     kinds = ["Toàn thị trường", "Ngành"] + (["Tập đoàn"] if groups else [])
 
-    c1, c2, c3 = st.columns([3, 3, 2], vertical_alignment="bottom")
-    kind = c1.segmented_control("Rổ cổ phiếu", kinds, default="Toàn thị trường", key="flow_kind") or "Toàn thị trường"
-    if kind == "Toàn thị trường":
-        name = "Toàn thị trường"
-    else:
-        options = industries if kind == "Ngành" else groups
-        name = c2.selectbox(kind, options, key=f"flow_name_{kind}")
-    mode = c3.segmented_control("Kiểu biểu đồ", ["Đường", "Nến"], default="Đường", key="flow_mode") or "Đường"
+    with st.container(key="fbar_flow"):
+        c1, c2, c3 = st.columns([3, 3, 2], vertical_alignment="bottom")
+        kind = c1.segmented_control("Rổ cổ phiếu", kinds, default="Toàn thị trường", key="flow_kind") or "Toàn thị trường"
+        if kind == "Toàn thị trường":
+            name = "Toàn thị trường"
+        else:
+            options = industries if kind == "Ngành" else groups
+            name = c2.selectbox(kind, options, key=f"flow_name_{kind}")
+        mode = c3.segmented_control("Kiểu biểu đồ", ["Đường", "Nến"], default="Đường", key="flow_mode") or "Đường"
 
-    c4, c5 = st.columns([3, 2], vertical_alignment="bottom")
-    rng = c4.segmented_control("Khoảng thời gian", list(FLOW_RANGES), default="1 năm", key="flow_rng") or "1 năm"
-    show_vn = c5.toggle("Hiện VNIndex thực (trục phụ)", value=not vnindex.empty, key="flow_vn", disabled=vnindex.empty)
+        c4, c5 = st.columns([3, 2], vertical_alignment="center")
+        rng = c4.segmented_control("Khoảng thời gian", list(FLOW_RANGES), default="1 năm", key="flow_rng", label_visibility="collapsed") or "1 năm"
+        show_vn = c5.toggle("Hiện VNIndex thực (trục phụ)", value=not vnindex.empty, key="flow_vn", disabled=vnindex.empty)
 
     idx = _flow_cached(path_str, mtime, kind, name, stocks)
     if idx.empty:
@@ -254,7 +268,7 @@ def render_flow(stocks: pd.DataFrame, vnindex: pd.DataFrame, path_str: str, mtim
     with st.container(border=True, key="card_flow_chart"):
         ui.tv_chart(f"{name} — chỉ số dòng tiền", _flow_panes(view, mode, vn_close), height=640 if vn_close is not None else 520)
 
-    with st.expander("📖 Chỉ số này tính thế nào?"):
+    with st.expander("Chỉ số này tính thế nào?", icon=":material/menu_book:"):
         st.markdown(
             f"- Mốc khởi điểm **1000 điểm** tại phiên đầu tiên có dữ liệu.\n"
             f"- Trọng số mỗi mã = SMA({engine.INDEX_SMOOTH_WINDOW} phiên) của giá trị giao dịch (giá × khối lượng) — "
@@ -341,21 +355,22 @@ def render_fin(fin, industry_map: dict):
     period_label = "quý" if fin.get("period", "quarter") == "quarter" else "năm"
     st.caption(f"Nguồn: vnstock (VCI) · Theo {period_label} · Cập nhật lần cuối: {fin.get('updated_at', '–')}")
 
-    c1, c2 = st.columns([3, 2], vertical_alignment="bottom")
-    ticker = c1.selectbox("Mã cổ phiếu", sorted(tickers), key="fin_ticker",
-                          format_func=lambda t: f"{t} · {industry_map.get(t) or 'Khác'}")
-    unit_choice = c2.segmented_control("Đơn vị tiền", ["Tỷ đồng", "Đồng (gốc)"], default="Tỷ đồng",
-                                       key="fin_unit") or "Tỷ đồng"
+    with st.container(key="fbar_fin"):
+        c1, c2 = st.columns([3, 2], vertical_alignment="bottom")
+        ticker = c1.selectbox("Mã cổ phiếu", sorted(tickers), key="fin_ticker",
+                              format_func=lambda t: f"{t} · {industry_map.get(t) or 'Khác'}")
+        unit_choice = c2.segmented_control("Đơn vị tiền", ["Tỷ đồng", "Đồng (gốc)"], default="Tỷ đồng",
+                                           key="fin_unit") or "Tỷ đồng"
     in_billions = unit_choice == "Tỷ đồng"
-
-    fin_tabs(tickers[ticker], period_label, in_billions)
+    with st.container(border=True, key="card_fin_tabs"):
+        fin_tabs(tickers[ticker], period_label, in_billions)
 
 
 # ----------------------------------------------------------------------------
 # 🌐 Vĩ mô
 # ----------------------------------------------------------------------------
 MACRO_RANGES = ["1N", "3N", "5N", "10N", "Tất cả"]
-FED_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#a78bfa", "#f472b6"]
+FED_COLORS = ui.CHART_PALETTE[:5]
 
 
 def _series_df(entry: dict) -> tuple[pd.DataFrame, bool]:
@@ -372,7 +387,7 @@ def _series_df(entry: dict) -> tuple[pd.DataFrame, bool]:
 
 
 BOND_TENORS = {"2N": "series_2y", "10N": "series_10y", "30N": "series"}
-BOND_COLORS = ["#4cc9f0", "#4361ee", "#f72585", "#e63946", "#80ed99", "#2a9d8f", "#ffbe0b", "#fb8500", "#9d4edd"]
+BOND_COLORS = ui.CHART_PALETTE
 
 
 def _bond_card(bonds):
@@ -478,9 +493,8 @@ def _indicator_card(macro: dict, skip_groups=()):
             else:
                 fig.add_trace(go.Scatter(x=view.index, y=view["close"], mode="lines", name=entry.get("label", key),
                                          line=dict(color=BLUE, width=2)))
-            fig.update_layout(height=380, margin=dict(l=10, r=10, t=10, b=10), xaxis_rangeslider_visible=False,
-                              showlegend=False, hovermode="x unified")
-            _style_axes(fig, weekend_gaps=False)
+            ui.plotly_layout(fig, height=380, weekend_gaps=False, margin=dict(l=10, r=10, t=10, b=10),
+                             xaxis_rangeslider_visible=False, showlegend=False, hovermode="x unified")
             st.plotly_chart(fig, width="stretch")
         if entry.get("description"):
             st.caption(entry["description"])
@@ -504,17 +518,15 @@ def _fed_card(macro: dict):
             for i, v in enumerate(vint):
                 fig.add_trace(go.Bar(x=years, y=[v["data"].get(y) for y in years], name=v.get("vintage", ""),
                                      marker_color=FED_COLORS[i % len(FED_COLORS)]))
-            fig.update_layout(barmode="group", height=320, margin=dict(l=10, r=10, t=10, b=10),
-                              legend=dict(orientation="h", y=-0.15), yaxis_title="%")
-            _style_axes(fig, weekend_gaps=False)
+            ui.plotly_layout(fig, height=320, weekend_gaps=False, barmode="group", margin=dict(l=10, r=10, t=10, b=10),
+                             legend=dict(orientation="h", y=-0.15), yaxis_title="%")
             with col:
                 st.markdown(f"**{entry.get('label', k)}**")
                 st.plotly_chart(fig, width="stretch", key=f"fed_{k}")
                 st.caption("Nguồn: FOMC Summary of Economic Projections, qua FRED")
 
 
-WORLD_COLORS = ["#4cc9f0", "#f72585", "#80ed99", "#ffbe0b", "#9d4edd", "#fb8500", "#2a9d8f", "#e63946",
-                "#4361ee", "#f472b6", "#10b981", "#a78bfa"]
+WORLD_COLORS = ui.CHART_PALETTE
 WORLD_DEFAULT = ["SPX", "NI225", "HSI", "KOSPI", "DAX", "VN"]
 VN_KEY = "VN"
 
@@ -705,12 +717,13 @@ def render_calendar(cal):
                "Số liệu chỉ để tham khảo, có thể trễ hoặc sai khác so với nguồn gốc.")
 
     countries = [c for c in COUNTRY_NAMES if c in set(df["country"])] + sorted(set(df["country"]) - set(COUNTRY_NAMES))
-    c1, c2 = st.columns([3, 2], vertical_alignment="bottom")
-    rng = c1.segmented_control("Khoảng thời gian", CAL_RANGES, default="7 ngày tới", key="cal_rng") or "7 ngày tới"
-    imp_pick = c2.pills("Mức quan trọng", ["Cao", "Trung bình", "Thấp"], selection_mode="multi",
-                        default=["Cao", "Trung bình"], key="cal_imp")
-    picked = st.multiselect("Quốc gia", countries, default=[c for c in ["VN", "US"] if c in countries] or countries[:2],
-                            format_func=lambda c: f"{_flag(c)} {COUNTRY_NAMES.get(c, c)}", key="cal_countries")
+    with st.container(key="fbar_cal"):
+        c1, c2 = st.columns([3, 2], vertical_alignment="bottom")
+        rng = c1.segmented_control("Khoảng thời gian", CAL_RANGES, default="7 ngày tới", key="cal_rng") or "7 ngày tới"
+        imp_pick = c2.pills("Mức quan trọng", ["Cao", "Trung bình", "Thấp"], selection_mode="multi",
+                            default=["Cao", "Trung bình"], key="cal_imp")
+        picked = st.multiselect("Quốc gia", countries, default=[c for c in ["VN", "US"] if c in countries] or countries[:2],
+                                format_func=lambda c: f"{_flag(c)} {COUNTRY_NAMES.get(c, c)}", key="cal_countries")
 
     lo, hi = {
         "Hôm nay": (today, today + pd.Timedelta(days=1)),
