@@ -1,0 +1,9 @@
+pandas
+numpy
+# vnstock KHÔNG nằm ở đây: thế hệ 6 cài riêng từ requirements-vnstock6.txt (kho gói vnstocks.com/api/packages).
+# Không ghim vnstock==4.0.8 / vnai nữa: bản 4.x đã ngừng và không còn trên kho gói -> pip báo "No matching distribution".
+fredapi
+wbgapi
+yfinance
+feedparser
+tvdatafeed @ git+https://github.com/rongardF/tvdatafeed.git

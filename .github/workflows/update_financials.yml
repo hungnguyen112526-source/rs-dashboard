@@ -1,0 +1,83 @@
+name: Cập nhật báo cáo tài chính (BCTC)
+
+# Tách riêng khỏi update_data.yml (chạy 6 lần/ngày) vì BCTC là dữ liệu theo QUÝ — không
+# thay đổi trong ngày — nên không cần lấy lại nhiều lần/ngày như giá cổ phiếu. Chạy workflow
+# này 1 lần/ngày là đủ, giúp giảm đáng kể tổng thời gian chạy Actions mỗi ngày.
+
+# Lấy BCTC bằng vnstock thế hệ 6, nguồn fhsc (Secret FHSC_API_KEY; khoá FHSC hết hạn sau 30 ngày).
+# LỊCH CHẠY ĐANG TẮT: hãy bấm chạy tay (Run workflow) lần đầu, so sánh financials_data.json mới với bản cũ
+# (máy chưa đăng nhập gói Vnstock chỉ nhận chỉ tiêu cấp 1 -> số dòng có thể ít hơn, và bảng ratio không còn),
+# rồi mới bật lịch bằng cách bỏ dấu # các dòng dưới đây:
+#   schedule:
+#     # 8:00 sáng giờ VN (UTC+7) = 01:00 UTC -> chạy T2-T6. Chạy trước lần chạy giá đầu
+#     # tiên trong ngày (09:30 giờ VN) để tránh 2 workflow cùng commit/push 1 lúc.
+#     - cron: "0 1 * * 1-5"
+on:
+  workflow_dispatch: {}  # cho phép bấm chạy tay từ tab Actions trên GitHub
+
+jobs:
+  update-financials:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Cài Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cài thư viện
+        run: pip install -r requirements.txt
+
+      - name: Cài vnstock thế hệ 6
+        run: pip install -r requirements-vnstock6.txt
+
+      - name: Chạy script lấy báo cáo tài chính
+        env:
+          VNSTOCK_SOURCE: fhsc
+          FIN_SOURCE: fhsc
+          FHSC_API_KEY: ${{ secrets.FHSC_API_KEY }}
+          VNSTOCK_API_KEY: ${{ secrets.VNSTOCK_API_KEY }}   # tuỳ chọn: khoá tài khoản Vnstock (mở chỉ tiêu BCTC đầy đủ)
+        run: python fetch_financials.py
+        continue-on-error: true  # BCTC là phần phụ trợ; lỗi/timeout ở bước này không nên
+                                  # làm cả workflow fail (vd. nguồn dữ liệu tạm gián đoạn)
+
+      - name: Commit và push financials_data.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          # financials_data.json chỉ được ghi ra nếu fetch_financials.py lấy được ít nhất
+          # 1 mã (xem fetch_financials.py) -> ở lần chạy đầu tiên file này có thể chưa tồn
+          # tại, "git add" một file không tồn tại sẽ làm cả bước này lỗi nên phải kiểm tra
+          # trước khi add.
+          if [ -f financials_data.json ]; then
+            git add financials_data.json
+          fi
+
+          if git diff --cached --quiet; then
+            echo "Không có gì thay đổi, bỏ qua commit/push."
+            exit 0
+          fi
+
+          git commit -m "Cập nhật báo cáo tài chính (BCTC) tự động $(date +'%Y-%m-%d')"
+
+          # Tự thử lại vài lần nếu push thất bại (lỗi tạm thời phía GitHub, hoặc đụng độ
+          # với commit khác) - rebase lại trước mỗi lần thử.
+          for i in 1 2 3 4 5; do
+            if git push; then
+              echo "Push thành công (lần thử $i)."
+              exit 0
+            fi
+            echo "Push thất bại (lần thử $i/5), thử lại sau $((i * 15))s..."
+            sleep $((i * 15))
+            # Lưu ý: khi rebase, "theirs" = commit của workflow này -> ưu tiên bản JSON vừa sinh
+            git fetch origin main
+            git rebase -X theirs origin/main || { git rebase --abort; }
+          done
+
+          echo "::error::Push thất bại sau 5 lần thử."
+          exit 1
