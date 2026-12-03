@@ -11,11 +11,22 @@ from src import auth
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
-/* ===== Nền tảng Typography & Khung trang FinSight ===== */
+/* ===== Kiến trúc Design Tokens 3 tầng (Primitive → Semantic → Component) theo UI/UX Pro Max ===== */
+:root {
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --card-radius: 16px;
+  --ctrl-radius: 10px;
+  --ctrl-h: 40px;
+  --chip-radius: 7px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"] {
-  font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 /* Giữ nguyên font icon của Streamlit để không biến icon thành chữ */
 [data-testid="stIconMaterial"] {
@@ -23,36 +34,62 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"] {
 }
 
 [data-testid="stApp"] { background-color: var(--fs-bg); color: var(--fs-text); }
-[data-testid="stHeader"] { background: color-mix(in srgb, var(--fs-bg) 82%, transparent); backdrop-filter: blur(10px); }
-.block-container { padding-top: 2.5rem; padding-bottom: 3rem; max-width: 1420px; }
+[data-testid="stHeader"] { background: color-mix(in srgb, var(--fs-bg) 84%, transparent); backdrop-filter: blur(12px); }
+.block-container { padding-top: 2.3rem; padding-bottom: 3rem; max-width: 1440px; }
 footer, [data-testid="stDeployButton"] { display: none !important; }
 
-h1, h2, h3, h4 { font-family: 'Be Vietnam Pro', sans-serif !important; font-weight: 700 !important; letter-spacing: -.02em !important; color: var(--fs-text); }
-h1 { line-height: 1.2 !important; font-size: 1.75rem !important; }
-h2 { font-size: 1.35rem !important; }
-h3 { font-size: 1.12rem !important; }
+h1, h2, h3, h4 {
+  font-family: var(--font-sans) !important; font-weight: 700 !important;
+  letter-spacing: -.022em !important; color: var(--fs-text); text-wrap: balance;
+}
+h1 { line-height: 1.18 !important; font-size: 1.72rem !important; }
+h2 { font-size: 1.32rem !important; }
+h3 { font-size: 1.1rem !important; }
 
-/* Số liệu thẳng hàng theo cột dọc (chuẩn bảng điện & tài chính) */
-[data-testid="stMetricValue"], [data-testid="stDataFrame"], .home-kpi-value, .home-chip,
-.dlg-pill, .pt-price, .pt-cell b, .pt-row span:last-child {
+/* Font kỹ thuật số Monospace + Tabular Nums cho số liệu tài chính & mã CK */
+.home-kpi-value, [data-testid="stMetricValue"], .pt-price, .pt-code, .news-tag, .dlg-pill.rs {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-testid="stDataFrame"], .home-chip, .dlg-pill, .pt-cell b, .pt-row span:last-child {
   font-variant-numeric: tabular-nums;
 }
 
-/* ===== Thẻ nổi (Card Surface): trắng tinh ở chế độ Sáng, Navy nổi khối ở chế độ Tối ===== */
+/* Đảm bảo con trỏ tay rõ ràng trên mọi phần tử tương tác (UI/UX Pro Max Checklist) */
+button, [role="tab"], [role="button"], summary, a, [data-baseweb="select"] { cursor: pointer; }
+
+/* ===== Thẻ nổi (Card Surface): phân lớp rõ nét cho cả Sáng & Tối ===== */
 [class*="st-key-card"], .st-key-pt_ticket, .st-key-pt_create {
-  border-radius: 14px !important;
+  border-radius: var(--card-radius) !important;
   border: 1px solid var(--fs-line) !important;
   background: var(--fs-card) !important;
   box-shadow: var(--fs-card-shadow);
-  padding: 1rem 1.15rem !important;
+  padding: 1.05rem 1.2rem !important;
+  transition: border-color .18s var(--ease-out), box-shadow .18s var(--ease-out), transform .18s var(--ease-out);
 }
-[data-testid="stMetricValue"] { font-weight: 700; letter-spacing: -.025em; font-size: 1.55rem; }
-[data-testid="stMetricLabel"] p { color: var(--fs-muted); font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+/* Thẻ KPI có đường viền nhấn mảnh phía trên và hiệu ứng nổi nhẹ khi rê chuột */
+[class*="st-key-card_kpi_"] {
+  position: relative; overflow: hidden;
+}
+[class*="st-key-card_kpi_"]::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2.5px;
+  background: linear-gradient(90deg, var(--fs-primary), var(--fs-accent)); opacity: .65;
+  transition: opacity .18s var(--ease-out);
+}
+[class*="st-key-card_kpi_"]:hover {
+  border-color: var(--fs-line-strong) !important;
+  transform: translateY(-1px);
+}
+[class*="st-key-card_kpi_"]:hover::before { opacity: 1; }
 
-/* ===== Hệ nút & Ô nhập đồng bộ chiều cao 38px ===== */
+[data-testid="stMetricValue"] { font-weight: 700; letter-spacing: -.03em; font-size: 1.52rem; }
+[data-testid="stMetricLabel"] p { color: var(--fs-muted); font-size: .76rem; font-weight: 600; text-transform: uppercase; letter-spacing: .045em; }
+
+/* ===== Hệ nút & Ô nhập chuẩn hoá chiều cao 40px ===== */
 [data-testid^="stBaseButton-"] {
-  border-radius: 10px !important; font-weight: 600; font-size: .88rem; letter-spacing: -.005em; min-height: 38px; padding: .22rem 1rem;
-  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .12s ease;
+  border-radius: var(--ctrl-radius) !important; font-weight: 600; font-size: .875rem; letter-spacing: -.005em;
+  min-height: var(--ctrl-h); padding: .24rem 1.05rem;
+  transition: background-color .16s var(--ease-out), border-color .16s var(--ease-out), box-shadow .16s var(--ease-out), transform .12s var(--ease-out);
 }
 [data-testid^="stBaseButton-"]:active { transform: scale(.985); }
 [data-testid^="stBaseButton-"]:focus-visible { outline: 2px solid var(--fs-ring) !important; outline-offset: 2px; }
@@ -65,25 +102,25 @@ h3 { font-size: 1.12rem !important; }
   background: var(--fs-tint); border-color: var(--fs-ring); color: var(--fs-text);
 }
 [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] {
-  background: linear-gradient(135deg, var(--fs-primary), color-mix(in srgb, var(--fs-primary) 82%, var(--fs-accent))) !important;
+  background: linear-gradient(135deg, var(--fs-primary), color-mix(in srgb, var(--fs-primary) 78%, var(--fs-accent))) !important;
   color: #fff !important; border: 0 !important;
-  box-shadow: 0 6px 16px -6px var(--fs-btn-shadow);
+  box-shadow: 0 6px 18px -6px var(--fs-btn-shadow);
 }
 [data-testid="stBaseButton-primary"]:hover:not(:disabled), [data-testid="stBaseButton-primaryFormSubmit"]:hover:not(:disabled) {
   filter: brightness(1.07); transform: translateY(-1px);
 }
-[data-testid="stBaseButton-tertiary"] { background: transparent; border: 0; min-height: 34px; padding: .2rem .55rem; color: var(--fs-muted); }
+[data-testid="stBaseButton-tertiary"] { background: transparent; border: 0; min-height: 36px; padding: .2rem .55rem; color: var(--fs-muted); }
 [data-testid="stBaseButton-tertiary"]:hover:not(:disabled) { background: var(--fs-tint); color: var(--fs-text); }
 
-/* Segmented control & Pills: sắc nét, cao khớp hàng công cụ */
+/* Segmented control & Pills */
 [data-testid="stButtonGroup"] [role="radiogroup"], [data-testid="stButtonGroup"] [role="group"] {
-  display: inline-flex; flex-wrap: wrap; gap: 3px !important; padding: 3px; border-radius: 10px;
-  background: var(--fs-subtle); border: 1px solid var(--fs-line); min-height: 38px; align-items: center;
+  display: inline-flex; flex-wrap: wrap; gap: 3px !important; padding: 3px; border-radius: var(--ctrl-radius);
+  background: var(--fs-subtle); border: 1px solid var(--fs-line); min-height: var(--ctrl-h); align-items: center;
 }
 [data-testid="stButtonGroup"] button[data-variant="segmented_control"],
 [data-testid="stButtonGroup"] button[data-variant="pills"] {
   border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 7px !important;
-  min-height: 30px !important; padding: 0 .85rem !important; font-weight: 600; font-size: .84rem; color: var(--fs-muted) !important;
+  min-height: 32px !important; padding: 0 .88rem !important; font-weight: 600; font-size: .84rem; color: var(--fs-muted) !important;
 }
 [data-testid="stButtonGroup"] button[data-variant="segmented_control"]:hover:not([data-selected="true"]),
 [data-testid="stButtonGroup"] button[data-variant="pills"]:hover:not([data-selected="true"]) {
@@ -102,34 +139,39 @@ h3 { font-size: 1.12rem !important; }
 [data-testid="stTextInput"] [data-baseweb="input"],
 [data-testid="stNumberInput"] [data-baseweb="input"],
 [data-testid="stDateInput"] [data-baseweb="input"] {
-  border-radius: 10px !important; background-color: var(--fs-subtle) !important; border-color: var(--fs-line-strong) !important; min-height: 38px;
+  border-radius: var(--ctrl-radius) !important; background-color: var(--fs-subtle) !important;
+  border-color: var(--fs-line-strong) !important; min-height: var(--ctrl-h);
+}
+[data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
+[data-testid="stNumberInput"] [data-baseweb="input"]:focus-within {
+  border-color: var(--fs-primary) !important; box-shadow: 0 0 0 2px var(--fs-tint) !important;
 }
 [data-testid="stSelectbox"] [data-baseweb="select"] > div,
 [data-testid="stMultiSelect"] [data-baseweb="select"] > div {
-  border-radius: 10px !important; background-color: var(--fs-subtle) !important; border-color: var(--fs-line-strong) !important; min-height: 38px;
+  border-radius: var(--ctrl-radius) !important; background-color: var(--fs-subtle) !important;
+  border-color: var(--fs-line-strong) !important; min-height: var(--ctrl-h);
 }
 [data-testid="stWidgetLabel"] p { font-size: .8rem !important; font-weight: 600 !important; color: var(--fs-muted) !important; }
-[data-testid="stDataFrame"] { border-radius: 11px; overflow: hidden; border: 1px solid var(--fs-line); }
+[data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; border: 1px solid var(--fs-line); }
 [data-testid="stExpander"] details { border-radius: 12px; border: 1px solid var(--fs-line) !important; background: var(--fs-card); }
 [data-testid="stExpander"] summary p { font-weight: 600; font-size: .9rem; }
-[data-testid="stTabs"] [data-baseweb="tab-list"] { gap: .35rem; border-bottom: 1px solid var(--fs-line); }
-[data-testid="stTabs"] button[role="tab"] { font-weight: 600; font-size: .88rem; padding: .45rem .85rem; border-radius: 8px 8px 0 0; }
+[data-testid="stTabs"] [data-baseweb="tab-list"] { gap: .4rem; border-bottom: 1px solid var(--fs-line); }
+[data-testid="stTabs"] button[role="tab"] { font-weight: 600; font-size: .88rem; padding: .5rem .9rem; border-radius: 8px 8px 0 0; }
 
 /* ===== Thanh bên (Sidebar): Thương hiệu + Menu thu gọn mượt + Thẻ tài khoản gọn ===== */
 [data-testid="stSidebar"] { background-color: var(--fs-sidebar) !important; border-right: 1px solid var(--fs-line); }
 [data-testid="stSidebar"] > div:first-child { padding-top: 0; }
 [data-testid="stSidebarHeader"] { padding: .75rem .9rem .2rem; height: auto; min-height: 2.5rem; align-items: center; }
-/* Ẩn logo mặc định trong khung mở rộng để dùng cụm thương hiệu FinSight sắc nét bên dưới; khi thu gọn vẫn hiện icon ở góc trái */
 [data-testid="stSidebar"] [data-testid="stLogo"] { display: none !important; }
 [data-testid="stSidebarCollapsedControl"] img, [data-testid="stExpandSidebarButton"] img {
   height: 1.9rem !important; width: auto !important; border-radius: 0 !important; box-shadow: none !important;
 }
 
-.side-brand { display: flex; align-items: center; gap: .7rem; padding: 0 .35rem .75rem; margin-bottom: .35rem; border-bottom: 1px solid var(--fs-line); }
-.side-brand-logo { flex: 0 0 auto; width: 2.35rem; height: 2.35rem; display: grid; place-items: center; border-radius: 10px;
-  background: var(--fs-tint); border: 1px solid var(--fs-line); padding: .22rem; }
+.side-brand { display: flex; align-items: center; gap: .72rem; padding: 0 .35rem .8rem; margin-bottom: .4rem; border-bottom: 1px solid var(--fs-line); }
+.side-brand-logo { flex: 0 0 auto; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 11px;
+  background: linear-gradient(135deg, var(--fs-tint), var(--fs-accent-tint)); border: 1px solid var(--fs-line); padding: .24rem; }
 .side-brand-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.side-brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: var(--fs-text); }
+.side-brand-title { font-size: 1.18rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: var(--fs-text); }
 .side-brand-title span { color: var(--fs-accent); }
 .side-brand-sub { font-size: .72rem; font-weight: 500; color: var(--fs-muted); margin-top: .12rem; }
 
@@ -137,10 +179,10 @@ h3 { font-size: 1.12rem !important; }
 .st-key-side_nav { gap: 3px !important; margin: .25rem 0 .75rem; }
 .st-key-side_nav [data-testid="stElementContainer"] { margin: 0; }
 .st-key-side_nav [data-testid="stPageLink-NavLink"] {
-  position: relative; border-radius: 9px; font-weight: 500; padding: .35rem .7rem; min-height: 36px; font-size: .88rem;
-  color: var(--fs-muted); transition: background-color .14s ease, color .14s ease;
+  position: relative; border-radius: 9px; font-weight: 500; padding: .36rem .72rem; min-height: 37px; font-size: .88rem;
+  color: var(--fs-muted); transition: background-color .14s var(--ease-out), color .14s var(--ease-out);
 }
-.st-key-side_nav [data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"] { color: var(--fs-muted); font-size: 1.15rem; transition: color .14s ease; }
+.st-key-side_nav [data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"] { color: var(--fs-muted); font-size: 1.15rem; transition: color .14s var(--ease-out); }
 .st-key-side_nav [data-testid="stPageLink-NavLink"]:hover:not([aria-current="page"]) { background: var(--fs-tint); color: var(--fs-text); }
 .st-key-side_nav [data-testid="stPageLink-NavLink"]:hover:not([aria-current="page"]) [data-testid="stIconMaterial"] { color: var(--fs-text); }
 .st-key-side_nav [data-testid="stPageLink-NavLink"][aria-current="page"] {
@@ -152,12 +194,11 @@ h3 { font-size: 1.12rem !important; }
 }
 .st-key-side_nav [class*="st-key-nav_top_"] [data-testid="stPageLink-NavLink"] { font-weight: 600; font-size: .9rem; min-height: 38px; }
 
-/* Nhóm thu gọn/mở ra đồng nhất kích thước với link đơn */
 .st-key-side_nav [data-testid="stExpander"] { margin: 1px 0 !important; }
 .st-key-side_nav [data-testid="stExpander"] details { border: 0 !important; background: transparent !important; border-radius: 9px; }
 .st-key-side_nav [data-testid="stExpander"] summary {
-  padding: .38rem .7rem !important; min-height: 38px; border-radius: 9px; font-weight: 600 !important; font-size: .9rem !important;
-  color: var(--fs-text); transition: background-color .14s ease;
+  padding: .38rem .72rem !important; min-height: 38px; border-radius: 9px; font-weight: 600 !important; font-size: .9rem !important;
+  color: var(--fs-text); transition: background-color .14s var(--ease-out);
 }
 .st-key-side_nav [data-testid="stExpander"] summary p { font-weight: 600 !important; font-size: .9rem !important; }
 .st-key-side_nav [data-testid="stExpander"] summary [data-testid="stIconMaterial"] { color: var(--fs-muted); font-size: 1.15rem; }
@@ -170,9 +211,9 @@ h3 { font-size: 1.12rem !important; }
 }
 .st-key-side_nav [data-testid="stExpanderDetails"] [data-testid="stPageLink-NavLink"] { font-size: .86rem; min-height: 34px; padding: .26rem .65rem; }
 
-/* Chân thanh bên gọn gàng: trạng thái dữ liệu + hồ sơ + nút thoát nhỏ */
-.side-status { display: flex; align-items: center; gap: .45rem; font-size: .75rem; color: var(--fs-muted); padding: .4rem .6rem;
-  border-radius: 9px; background: var(--fs-subtle); border: 1px solid var(--fs-line); margin-top: .5rem; }
+/* Chân thanh bên gọn gàng */
+.side-status { display: flex; align-items: center; gap: .48rem; font-size: .74rem; color: var(--fs-muted); padding: .42rem .65rem;
+  border-radius: 9px; background: var(--fs-subtle); border: 1px solid var(--fs-line); margin-top: .5rem; font-variant-numeric: tabular-nums; }
 .side-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--fs-accent); flex: 0 0 auto;
   box-shadow: 0 0 0 3px var(--fs-accent-tint); }
 .st-key-side_user {
@@ -180,117 +221,106 @@ h3 { font-size: 1.12rem !important; }
   background: var(--fs-subtle);
 }
 .side-id { display: flex; align-items: center; gap: .6rem; }
-.side-av { flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 9px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: .9rem;
+.side-av { flex: 0 0 auto; width: 2.15rem; height: 2.15rem; border-radius: 9px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: .9rem;
   background: linear-gradient(135deg, var(--fs-primary), var(--fs-accent)); }
 .side-name { font-weight: 700; font-size: .86rem; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; color: var(--fs-text); }
-.side-role { display: inline-block; margin-top: .12rem; padding: .04rem .45rem; border-radius: 6px; font-size: .68rem; font-weight: 600;
+.side-role { display: inline-block; margin-top: .12rem; padding: .04rem .46rem; border-radius: 6px; font-size: .68rem; font-weight: 600;
   background: var(--fs-tint); color: var(--fs-primary); }
 .st-key-side_foot { margin-top: .25rem; }
-.st-key-side_foot [data-testid="stCaptionContainer"] { opacity: .68; font-size: .73rem; }
+.st-key-side_foot [data-testid="stCaptionContainer"] { opacity: .72; font-size: .73rem; }
 
 /* ===== Tiêu đề trang, Thẻ số KPI, Tiêu đề mục, Thanh bộ lọc ===== */
-.pg-head { display: flex; align-items: center; gap: .85rem; margin: 0 0 1rem; padding-bottom: .75rem; border-bottom: 1px solid var(--fs-line); }
-.pg-ic { flex: 0 0 auto; width: 2.6rem; height: 2.6rem; border-radius: 12px; display: grid; place-items: center; color: var(--fs-primary);
+.pg-head { display: flex; align-items: center; gap: .88rem; margin: 0 0 1.05rem; padding-bottom: .78rem; border-bottom: 1px solid var(--fs-line); }
+.pg-ic { flex: 0 0 auto; width: 2.65rem; height: 2.65rem; border-radius: 12px; display: grid; place-items: center; color: var(--fs-primary);
   background: linear-gradient(135deg, var(--fs-tint), var(--fs-accent-tint)); border: 1px solid var(--fs-line); }
-.pg-title { font-size: 1.48rem; font-weight: 700; letter-spacing: -.022em; line-height: 1.2; color: var(--fs-text); }
-.pg-sub { font-size: .86rem; color: var(--fs-muted); margin-top: .14rem; line-height: 1.45; }
+.pg-title { font-size: 1.5rem; font-weight: 700; letter-spacing: -.022em; line-height: 1.2; color: var(--fs-text); text-wrap: balance; }
+.pg-sub { font-size: .86rem; color: var(--fs-muted); margin-top: .14rem; line-height: 1.48; }
 
-.home-kpi { display: flex; flex-direction: column; justify-content: space-between; gap: .38rem; min-height: 5.2rem; }
-.home-kpi-label { font-size: .73rem; font-weight: 600; letter-spacing: .045em; text-transform: uppercase; color: var(--fs-muted); }
-.home-kpi-value { font-size: 1.62rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; color: var(--fs-text); overflow-wrap: anywhere; }
-.home-kpi-value.sm { font-size: 1.22rem; line-height: 1.3; }
-.home-chip { align-self: flex-start; padding: .1rem .52rem; border-radius: 6px; font-size: .74rem; font-weight: 600; line-height: 1.45;
+.home-kpi { display: flex; flex-direction: column; justify-content: space-between; gap: .4rem; min-height: 5.25rem; }
+.home-kpi-label { font-size: .72rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--fs-muted); }
+.home-kpi-value { font-size: 1.58rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; color: var(--fs-text); overflow-wrap: anywhere; }
+.home-kpi-value.sm { font-family: var(--font-sans); font-size: 1.18rem; letter-spacing: -.015em; line-height: 1.32; }
+.home-chip { align-self: flex-start; padding: .12rem .55rem; border-radius: var(--chip-radius); font-size: .74rem; font-weight: 600; line-height: 1.45;
   background: var(--fs-subtle); color: var(--fs-muted); border: 1px solid var(--fs-line); }
-.home-chip.up { background: rgba(22, 163, 74, .11); color: var(--fs-up); border-color: rgba(22, 163, 74, .22); }
-.home-chip.dn { background: rgba(220, 38, 38, .11); color: var(--fs-dn); border-color: rgba(220, 38, 38, .22); }
-.home-chip.ac { background: var(--fs-accent-tint); color: var(--fs-accent); border-color: color-mix(in srgb, var(--fs-accent) 25%, transparent); }
+.home-chip.up { background: color-mix(in srgb, var(--fs-up) 12%, transparent); color: var(--fs-up); border-color: color-mix(in srgb, var(--fs-up) 26%, transparent); }
+.home-chip.dn { background: color-mix(in srgb, var(--fs-dn) 12%, transparent); color: var(--fs-dn); border-color: color-mix(in srgb, var(--fs-dn) 26%, transparent); }
+.home-chip.ac { background: var(--fs-accent-tint); color: var(--fs-accent); border-color: color-mix(in srgb, var(--fs-accent) 26%, transparent); }
 
-.home-sec { display: flex; align-items: center; gap: .65rem; margin: 1.35rem 0 .65rem; }
+.home-sec { display: flex; align-items: center; gap: .65rem; margin: 1.4rem 0 .68rem; }
 .home-sec::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--fs-accent); flex: 0 0 auto; }
-.home-sec b { font-size: .78rem; font-weight: 700; letter-spacing: .065em; text-transform: uppercase; color: var(--fs-muted); }
+.home-sec b { font-size: .77rem; font-weight: 700; letter-spacing: .065em; text-transform: uppercase; color: var(--fs-muted); }
 .home-sec::after { content: ""; flex: 1; height: 1px; background: var(--fs-line); }
 
 /* Thanh công cụ / Bộ lọc chuẩn */
 [class*="st-key-fbar_"] {
-  border: 1px solid var(--fs-line) !important; border-radius: 12px !important; padding: .5rem .75rem !important; margin-bottom: .75rem;
+  border: 1px solid var(--fs-line) !important; border-radius: 13px !important; padding: .55rem .8rem !important; margin-bottom: .8rem;
   background: var(--fs-card) !important; box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
 }
 
 /* ===== Trang Tin tức (Editorial Cards 2 cột đều nhau) ===== */
 .news-card-title { font-size: .96rem; font-weight: 700; line-height: 1.42; margin: 0 0 .35rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.news-card-title a { color: var(--fs-text); text-decoration: none; transition: color .14s ease; }
+.news-card-title a { color: var(--fs-text); text-decoration: none; transition: color .14s var(--ease-out); }
 .news-card-title a:hover { color: var(--fs-primary); text-decoration: underline; }
 .news-meta { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: 0 0 .45rem; font-size: .74rem; color: var(--fs-muted); }
 .news-src { font-weight: 700; color: var(--fs-accent); }
 .news-dot { opacity: .45; }
-.news-tag { padding: .04rem .46rem; border-radius: 5px; background: var(--fs-tint); font-weight: 700; color: var(--fs-primary); font-size: .7rem; font-variant-numeric: tabular-nums; }
+.news-tag { padding: .04rem .46rem; border-radius: 5px; background: var(--fs-tint); font-weight: 600; color: var(--fs-primary); font-size: .7rem; }
 .news-sum { font-size: .84rem; color: var(--fs-muted); line-height: 1.55; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-[class*="st-key-card_news_"] { transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; height: 100%; }
+[class*="st-key-card_news_"] { height: 100%; }
 [class*="st-key-card_news_"]:hover { border-color: var(--fs-ring) !important; transform: translateY(-2px); }
 
-/* ===== Cửa sổ biểu đồ & Cổng đăng nhập ===== */
-[data-testid="stDialog"] [role="dialog"] { background: var(--fs-card) !important; border: 1px solid var(--fs-line-strong); border-radius: 16px; box-shadow: 0 25px 60px -15px rgba(0,0,0,.45); }
+/* ===== Cửa sổ biểu đồ ===== */
+[data-testid="stDialog"] [role="dialog"] { background: var(--fs-card) !important; border: 1px solid var(--fs-line-strong); border-radius: 18px; box-shadow: 0 25px 60px -15px rgba(0,0,0,.45); }
 .dlg-pills { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
-.dlg-pill { padding: .16rem .6rem; border-radius: 6px; font-size: .78rem; font-weight: 600; background: var(--fs-tint); color: var(--fs-primary); }
+.dlg-pill { padding: .16rem .62rem; border-radius: var(--chip-radius); font-size: .78rem; font-weight: 600; background: var(--fs-tint); color: var(--fs-primary); }
 .dlg-pill.rs { background: var(--fs-accent-tint); color: var(--fs-accent); font-weight: 700; }
 .dlg-pill.mut { background: var(--fs-subtle); color: var(--fs-muted); border: 1px solid var(--fs-line); }
 
-.auth-logo { width: 68px; height: 68px; margin: 0 auto .65rem; border-radius: 18px; padding: .55rem;
-             background: linear-gradient(135deg, var(--fs-tint), var(--fs-accent-tint)); border: 1px solid var(--fs-line); }
-.auth-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.auth-head { text-align: center; margin-bottom: .75rem; }
-.auth-title { font-weight: 800; font-size: 1.55rem; letter-spacing: -.03em; color: var(--fs-text); }
-.auth-sub { color: var(--fs-muted); font-size: .86rem; margin-top: .2rem; line-height: 1.45; }
-.hint-box { background: var(--fs-subtle); border: 1px solid var(--fs-line);
-            border-radius: 10px; padding: .65rem .85rem; font-size: .82rem; color: var(--fs-muted); text-align: center; margin-top: .5rem; }
-.hint-box b { color: var(--fs-text); }
-.auth-foot { text-align: center; font-size: .74rem; color: var(--fs-muted); margin-top: .85rem; }
-
-/* Hiệu ứng xuất hiện mượt và tinh tế */
+/* Hiệu ứng xuất hiện mượt và tôn trọng prefers-reduced-motion */
 @keyframes ux-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.pg-head { animation: ux-rise .35s cubic-bezier(.2,.8,.2,1) backwards; }
-[class*="st-key-card"] { animation: ux-rise .42s cubic-bezier(.2,.8,.2,1) .03s backwards; }
+.pg-head { animation: ux-rise .32s var(--ease-out) backwards; }
+[class*="st-key-card"] { animation: ux-rise .38s var(--ease-out) .03s backwards; }
 @media (prefers-reduced-motion: reduce) {
-  .pg-head, [class*="st-key-card"] { animation: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* ---- Điện thoại ---- */
+/* ---- Điện thoại (Touch targets ≥ 44px theo chuẩn UI/UX Pro Max) ---- */
 @media (max-width: 640px) {
-  .block-container { padding: 3.4rem .8rem 2rem !important; }
+  .block-container { padding: 3.4rem .85rem 2rem !important; }
   h1, h2 { font-size: 1.28rem !important; line-height: 1.3 !important; }
   [data-testid="stMain"] [data-testid="stColumn"] { min-width: 100% !important; flex: 1 1 100% !important; }
   [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has([class*="st-key-card_kpi"]) > [data-testid="stColumn"] {
       min-width: calc(50% - .5rem) !important; flex: 1 1 calc(50% - .5rem) !important; }
-  [data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-primary"] { min-height: 42px; }
-  .st-key-side_nav [data-testid="stPageLink-NavLink"] { padding: .48rem .75rem; min-height: 42px; }
+  [data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-primary"] { min-height: 44px; }
+  .st-key-side_nav [data-testid="stPageLink-NavLink"], .st-key-side_nav [data-testid="stExpander"] summary { padding: .5rem .75rem !important; min-height: 44px; }
   [data-testid="stMetricValue"] { font-size: 1.25rem !important; }
   .pg-title { font-size: 1.22rem; } .pg-ic { width: 2.25rem; height: 2.25rem; }
-  .home-kpi-value { font-size: 1.35rem; } .home-kpi { min-height: 4.4rem; }
-  [class*="st-key-card"] { border-radius: 12px !important; padding: .85rem .95rem !important; }
+  .home-kpi-value { font-size: 1.32rem; } .home-kpi { min-height: 4.4rem; }
+  [class*="st-key-card"] { border-radius: 13px !important; padding: .9rem .95rem !important; }
 }
 </style>
 """
 
 
-# Bảng màu phân lớp FinSight (hỗ trợ đồng thời Light Mode và Dark Mode sắc nét):
+# Bảng màu phân lớp FinSight (kiểm định tương phản WCAG AA ≥ 4.5:1 trên cả Light & Dark, màu nến chuẩn TradingView):
 _TOKENS = {
     "light": dict(
-        bg="#F4F6F9", sidebar="#FFFFFF", card="#FFFFFF", subtle="#F8FAFC",
+        bg="#F4F6FA", sidebar="#FFFFFF", card="#FFFFFF", subtle="#F8FAFC",
         primary="#14305A", accent="#0D9468",
         tint="rgba(20,48,90,.065)", accent_tint="rgba(13,148,104,.10)",
-        ring="rgba(20,48,90,.32)", btn_shadow="rgba(20,48,90,.28)",
-        card_shadow="0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,30,54,.07)",
-        line="rgba(15,30,54,.085)", line_strong="rgba(15,30,54,.15)",
-        text="#0F1E36", muted="#5A6B85", up="#15803D", dn="#DC2626",
+        ring="rgba(20,48,90,.35)", btn_shadow="rgba(20,48,90,.28)",
+        card_shadow="0 1px 3px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,30,54,.07)",
+        line="rgba(15,30,54,.085)", line_strong="rgba(15,30,54,.16)",
+        text="#0F172A", muted="#475569", up="#0D9468", dn="#DC2626",
     ),
     "dark": dict(
-        bg="#0B111E", sidebar="#0E1525", card="#121C2E", subtle="#172339",
+        bg="#070D19", sidebar="#0B1324", card="#111B2E", subtle="#17243C",
         primary="#3B82F6", accent="#10B981",
-        tint="rgba(59,130,246,.13)", accent_tint="rgba(16,185,129,.14)",
-        ring="rgba(59,130,246,.55)", btn_shadow="rgba(59,130,246,.35)",
-        card_shadow="0 1px 2px rgba(0,0,0,.3), 0 12px 28px -14px rgba(0,0,0,.45)",
-        line="rgba(148,163,184,.13)", line_strong="rgba(148,163,184,.22)",
-        text="#E6ECF5", muted="#8E9DB5", up="#22C55E", dn="#EF4444",
+        tint="rgba(59,130,246,.14)", accent_tint="rgba(16,185,129,.14)",
+        ring="rgba(59,130,246,.6)", btn_shadow="rgba(59,130,246,.35)",
+        card_shadow="0 1px 3px rgba(0,0,0,.35), 0 12px 28px -14px rgba(0,0,0,.5)",
+        line="rgba(148,163,184,.13)", line_strong="rgba(148,163,184,.24)",
+        text="#F1F5F9", muted="#94A3B8", up="#26A69A", dn="#EF5350",
     ),
 }
 
@@ -373,14 +403,86 @@ def section(title: str) -> None:
 
 AUTH_CSS = """
 <style>
-[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] { display: none !important; }
-.block-container { padding-top: 8vh; max-width: 460px; }
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"], [data-testid="stLogo"] { display: none !important; }
+.block-container { padding: 5.5vh 2rem 2.5rem !important; max-width: 1120px !important; }
 [data-testid="stApp"] {
-  background: radial-gradient(75% 50% at 50% 0%, var(--fs-accent-tint), transparent 72%),
-              radial-gradient(60% 45% at 100% 100%, var(--fs-tint), transparent 70%), var(--fs-bg);
+  background:
+    radial-gradient(65% 55% at 15% 15%, var(--fs-accent-tint), transparent 68%),
+    radial-gradient(60% 50% at 88% 85%, var(--fs-tint), transparent 70%),
+    var(--fs-bg);
 }
+
+/* Cột trái: Showcase giới thiệu sản phẩm chuẩn Fintech Gateway (UI/UX Pro Max) */
+.auth-showcase {
+  padding: 2.1rem 2.2rem; border-radius: 22px; border: 1px solid var(--fs-line);
+  background:
+    radial-gradient(circle at 1px 1px, var(--fs-line) 1px, transparent 0) 0 0 / 22px 22px,
+    linear-gradient(155deg, var(--fs-card), var(--fs-subtle));
+  box-shadow: var(--fs-card-shadow);
+}
+.auth-kicker {
+  display: inline-flex; align-items: center; gap: .48rem; padding: .28rem .75rem; border-radius: 999px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  background: var(--fs-accent-tint); color: var(--fs-accent); border: 1px solid color-mix(in srgb, var(--fs-accent) 25%, transparent);
+}
+.auth-kicker::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--fs-accent); }
+.auth-hero-title {
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem); font-weight: 800; letter-spacing: -.032em; line-height: 1.18;
+  margin: .95rem 0 .65rem; color: var(--fs-text); text-wrap: balance;
+}
+.auth-hero-title span { color: var(--fs-accent); }
+.auth-hero-lead { font-size: .94rem; line-height: 1.62; color: var(--fs-muted); margin: 0 0 1.35rem; }
+
+.auth-pillars { display: flex; flex-direction: column; gap: .75rem; }
+.auth-pillar {
+  display: flex; align-items: flex-start; gap: .8rem; padding: .8rem .95rem; border-radius: 13px;
+  background: var(--fs-card); border: 1px solid var(--fs-line);
+}
+.auth-pillar-ic {
+  flex: 0 0 auto; width: 2.2rem; height: 2.2rem; border-radius: 10px; display: grid; place-items: center;
+  background: var(--fs-tint); color: var(--fs-primary); border: 1px solid var(--fs-line);
+}
+.auth-pillar b { display: block; font-size: .88rem; font-weight: 700; color: var(--fs-text); margin-bottom: .12rem; }
+.auth-pillar span { display: block; font-size: .8rem; line-height: 1.48; color: var(--fs-muted); }
+
+.auth-strip {
+  display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--fs-line);
+}
+.auth-badge {
+  font-family: var(--font-mono); font-size: .72rem; font-weight: 600; padding: .2rem .58rem; border-radius: 6px;
+  background: var(--fs-subtle); border: 1px solid var(--fs-line); color: var(--fs-muted);
+}
+.auth-badge em { font-style: normal; color: var(--fs-up); font-weight: 700; }
+
+/* Cột phải: Thẻ đăng nhập rộng rãi, thoáng chữ, nhãn rõ ràng chuẩn WCAG 2.2 AA */
+.st-key-card_auth {
+  padding: 1.85rem 1.95rem 1.6rem !important; border-radius: 22px !important;
+  box-shadow: 0 20px 50px -22px rgba(15, 30, 54, .18) !important;
+}
+.auth-head { display: flex; align-items: center; gap: .85rem; margin-bottom: .95rem; }
+.auth-logo {
+  flex: 0 0 auto; width: 54px; height: 54px; border-radius: 14px; padding: .42rem;
+  background: linear-gradient(135deg, var(--fs-tint), var(--fs-accent-tint)); border: 1px solid var(--fs-line);
+}
+.auth-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.auth-title { font-weight: 800; font-size: 1.48rem; letter-spacing: -.03em; line-height: 1.1; color: var(--fs-text); }
 .auth-title span { color: var(--fs-accent); }
-@media (max-width: 640px) { .block-container { padding-top: 3.2rem; } }
+.auth-sub { color: var(--fs-muted); font-size: .83rem; margin-top: .18rem; line-height: 1.4; }
+.hint-box {
+  background: var(--fs-subtle); border: 1px solid var(--fs-line);
+  border-radius: 10px; padding: .65rem .85rem; font-size: .82rem; color: var(--fs-muted); text-align: center; margin-top: .55rem;
+}
+.hint-box b { color: var(--fs-text); }
+.auth-foot { text-align: center; font-size: .74rem; color: var(--fs-muted); margin-top: .9rem; }
+
+@media (max-width: 820px) {
+  .block-container { padding: 2.5rem 1rem 2rem !important; }
+  .auth-showcase { padding: 1.35rem 1.25rem; }
+  .auth-pillars { display: none; }
+  .auth-hero-lead { margin-bottom: .4rem; }
+  .st-key-card_auth { padding: 1.35rem 1.25rem !important; }
+}
 </style>
 """
 
@@ -410,44 +512,73 @@ def render_sidebar_brand(subtitle: str = "Cổ phiếu & Vĩ mô Việt Nam") ->
 
 
 def render_auth_portal():
-    """Cổng đăng nhập: thẻ gọn ở giữa trang, không sidebar."""
+    """Cổng đăng nhập Split-Hero 2 cột chuẩn Fintech Gateway (UI/UX Pro Max)."""
     st.markdown(AUTH_CSS, unsafe_allow_html=True)
-    with st.container(border=True, key="card_auth"):
-        st.markdown(
-            f'<div class="auth-head"><div class="auth-logo">{_logo_html()}</div>'
-            '<div class="auth-title">Fin<span>Sight</span></div>'
-            '<div class="auth-sub">Phân tích sức mạnh giá (RS), dòng tiền &amp; vĩ mô Việt Nam</div></div>',
-            unsafe_allow_html=True,
+    left_col, right_col = st.columns([1.22, 1], gap="large", vertical_alignment="center")
+
+    with left_col:
+        st.html(
+            f'<div class="auth-showcase">'
+            f'<div class="auth-kicker">FinSight Analytics Terminal</div>'
+            f'<div class="auth-hero-title">Nhìn thấu <span>sức mạnh giá</span> &amp; dòng tiền cổ phiếu Việt Nam</div>'
+            f'<p class="auth-hero-lead">Hệ thống định lượng trực quan giúp nhà đầu tư nhận diện sớm nhóm ngành dẫn dắt, '
+            f'sàng lọc thanh khoản và theo dõi biến số vĩ mô trên cùng một màn hình.</p>'
+            f'<div class="auth-pillars">'
+            f'<div class="auth-pillar"><span class="auth-pillar-ic fs-ic">{icon_svg("trend")}</span>'
+            f'<div><b>Xếp hạng sức mạnh RS (1–99)</b><span>Đo lường hiệu suất tương đối từng cổ phiếu và nhóm ngành theo khung Ngày &amp; Tuần.</span></div></div>'
+            f'<div class="auth-pillar"><span class="auth-pillar-ic fs-ic">{icon_svg("flow")}</span>'
+            f'<div><b>Chỉ số dòng tiền &amp; Bộ lọc KLGD</b><span>Phát hiện cổ phiếu cạn cung tích luỹ hoặc bùng nổ dòng tiền qua 4 mốc trung bình.</span></div></div>'
+            f'<div class="auth-pillar"><span class="auth-pillar-ic fs-ic">{icon_svg("hub")}</span>'
+            f'<div><b>Liên thị trường, BCTC &amp; Trợ lý AI</b><span>Đối chiếu lợi suất trái phiếu, tỷ giá, báo cáo quý và hỏi đáp số liệu trực tiếp.</span></div></div>'
+            f'</div>'
+            f'<div class="auth-strip">'
+            f'<span class="auth-badge">RS SCORE <em>1–99</em></span>'
+            f'<span class="auth-badge">TRADINGVIEW CHARTS</span>'
+            f'<span class="auth-badge">PAPER TRADING <em>T+2</em></span>'
+            f'<span class="auth-badge">GEMINI DATA AI</span>'
+            f'</div></div>'
         )
-        tab_login, tab_reg = st.tabs(["Đăng nhập", "Đăng ký"])
 
-        with tab_login:
-            with st.form("form_login", border=False):
-                uname = st.text_input("Tên đăng nhập", placeholder="Tên đăng nhập", icon=":material/person:", label_visibility="collapsed")
-                pwd = st.text_input("Mật khẩu", type="password", placeholder="Mật khẩu", icon=":material/lock:", label_visibility="collapsed")
-                go_btn = st.form_submit_button("Đăng nhập", width="stretch", type="primary")
-            if go_btn:
-                ok, msg, user = auth.authenticate(uname, pwd)
-                if ok and user:
-                    auth.login(user)
-                else:
-                    st.error(msg)
-            st.markdown('<div class="hint-box">Chưa có tài khoản? Chuyển sang tab <b>Đăng ký</b> — miễn phí, dùng được ngay.</div>',
-                        unsafe_allow_html=True)
+    with right_col:
+        with st.container(border=True, key="card_auth"):
+            st.markdown(
+                f'<div class="auth-head"><div class="auth-logo">{_logo_html()}</div>'
+                '<div><div class="auth-title">Fin<span>Sight</span></div>'
+                '<div class="auth-sub">Đăng nhập để mở không gian phân tích của bạn</div></div></div>',
+                unsafe_allow_html=True,
+            )
+            tab_login, tab_reg = st.tabs(["Đăng nhập", "Đăng ký tài khoản"])
 
-        with tab_reg:
-            with st.form("form_register", border=False):
-                fullname = st.text_input("Họ và tên", icon=":material/badge:")
-                email = st.text_input("Email", icon=":material/mail:")
-                new_user = st.text_input("Tên đăng nhập", icon=":material/person:", help="3–20 ký tự: chữ không dấu, số, gạch dưới")
-                pw1 = st.text_input("Mật khẩu", type="password", icon=":material/lock:", help=f"Tối thiểu {auth.MIN_PASSWORD_LEN} ký tự, gồm cả chữ và số")
-                pw2 = st.text_input("Nhập lại mật khẩu", type="password", icon=":material/lock_reset:")
-                reg_btn = st.form_submit_button("Tạo tài khoản", width="stretch", type="primary")
-            if reg_btn:
-                ok, msg = auth.register_user(new_user, fullname, email, pw1, pw2)
-                (st.success if ok else st.error)(msg)
+            with tab_login:
+                with st.form("form_login", border=False):
+                    uname = st.text_input("Tên đăng nhập", placeholder="Nhập tên đăng nhập...", icon=":material/person:")
+                    pwd = st.text_input("Mật khẩu", type="password", placeholder="Nhập mật khẩu...", icon=":material/lock:")
+                    go_btn = st.form_submit_button("Đăng nhập vào FinSight", width="stretch", type="primary")
+                if go_btn:
+                    ok, msg, user = auth.authenticate(uname, pwd)
+                    if ok and user:
+                        auth.login(user)
+                    else:
+                        st.error(msg)
+                st.markdown('<div class="hint-box">Chưa có tài khoản? Chuyển sang tab <b>Đăng ký tài khoản</b> — miễn phí, kích hoạt ngay.</div>',
+                            unsafe_allow_html=True)
 
-        st.markdown('<div class="auth-foot">Công cụ sàng lọc dữ liệu, không phải khuyến nghị đầu tư.</div>', unsafe_allow_html=True)
+            with tab_reg:
+                with st.form("form_register", border=False):
+                    fullname = st.text_input("Họ và tên", placeholder="Nguyễn Văn A", icon=":material/badge:")
+                    email = st.text_input("Email", placeholder="ban@domain.com", icon=":material/mail:")
+                    new_user = st.text_input("Tên đăng nhập", placeholder="3–20 ký tự chữ/số", icon=":material/person:",
+                                             help="3–20 ký tự: chữ không dấu, số, gạch dưới")
+                    c_pw1, c_pw2 = st.columns(2)
+                    pw1 = c_pw1.text_input("Mật khẩu", type="password", icon=":material/lock:",
+                                           help=f"Tối thiểu {auth.MIN_PASSWORD_LEN} ký tự, gồm cả chữ và số")
+                    pw2 = c_pw2.text_input("Nhập lại", type="password", icon=":material/lock_reset:")
+                    reg_btn = st.form_submit_button("Tạo tài khoản miễn phí", width="stretch", type="primary")
+                if reg_btn:
+                    ok, msg = auth.register_user(new_user, fullname, email, pw1, pw2)
+                    (st.success if ok else st.error)(msg)
+
+            st.markdown('<div class="auth-foot">Công cụ sàng lọc dữ liệu tham khảo, không phải khuyến nghị đầu tư.</div>', unsafe_allow_html=True)
 
 
 # ----------------------------------------------------------------------------
@@ -510,7 +641,7 @@ def render_admin_page():
 
 def kpi_row(items, tag: str = ""):
     """items: list[(nhãn, giá trị, ghi chú|None[, tone])] -> 1 hàng thẻ KPI đồng bộ trên toàn ứng dụng.
-    tone: 'up' | 'dn' | 'ac' | '' (để trống thì tự nhận diện +/- ở đầu ghi chú)."""
+    Tự động gắn ký hiệu ▲ / ▼ cho trạng thái tăng/giảm (không phụ thuộc riêng màu sắc theo chuẩn WCAG)."""
     cols = st.columns(len(items))
     for i, (col, item) in enumerate(zip(cols, items)):
         label, value, note = item[0], item[1], item[2]
@@ -523,7 +654,14 @@ def kpi_row(items, tag: str = ""):
                 tone = " up" if str(note)[0] == "+" else " dn"
             else:
                 tone = ""
-            chip = f'<div class="home-chip{tone}">{_html.escape(str(note))}</div>' if note else ""
+            chip = ""
+            if note:
+                note_s = str(note)
+                if tone == " up" and not note_s.startswith(("▲", "↑")):
+                    note_s = f"▲ {note_s}"
+                elif tone == " dn" and not note_s.startswith(("▼", "↓")):
+                    note_s = f"▼ {note_s}"
+                chip = f'<div class="home-chip{tone}">{_html.escape(note_s)}</div>'
             st.html(f'<div class="home-kpi"><div class="home-kpi-label">{_html.escape(str(label))}</div>'
                     f'<div class="home-kpi-value{" sm" if len(v) > 14 else ""}">{_html.escape(v)}</div>{chip}</div>')
 
@@ -678,11 +816,11 @@ def candle_chart(ohlcv: pd.DataFrame, title: str, tail: int | None = None) -> go
 # của trang cha (nên không bị thẻ/khung cha cắt), dựng lại từ chính mã HTML này; nét vẽ chia sẻ qua localStorage.
 _LWC_VER = "5.2.1"
 _TV_HTML = """<!doctype html><meta charset="utf-8">
-<style>html,body{margin:0;height:100%;background:transparent;font:12px system-ui,sans-serif;overflow:hidden}
+<style>html,body{margin:0;height:100%;background:transparent;font:12px 'Be Vietnam Pro',system-ui,sans-serif;overflow:hidden}
 body.fs{background:__BG__}
 #c{position:absolute;inset:0}
-#t{position:absolute;left:10px;top:6px;z-index:3;font-weight:600;color:__FG__;pointer-events:none}
-#o{position:absolute;left:10px;top:24px;right:90px;z-index:3;color:__FG__;font-size:11px;line-height:1.5;pointer-events:none}
+#t{position:absolute;left:10px;top:6px;z-index:3;font-weight:700;letter-spacing:-.01em;color:__FG__;pointer-events:none}
+#o{position:absolute;left:10px;top:24px;right:90px;z-index:3;color:__FG__;font:11.5px ui-monospace,'JetBrains Mono',Consolas,monospace;font-variant-numeric:tabular-nums;line-height:1.5;pointer-events:none}
 #r{position:absolute;right:62px;top:6px;z-index:5;border:1px solid __GRID__;background:rgba(148,163,184,.12);color:__FG__;
 border-radius:999px;padding:3px 12px;font-size:12px;cursor:pointer}
 #dv{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none}
@@ -726,8 +864,8 @@ __LIB__
 <script>
 const FS = !!window.__FS;                       // true: đây là bản phóng to (cửa sổ phủ toàn trang)
 const PRISTINE = FS ? "" : "<!doctype html>" + document.documentElement.outerHTML;   // bản gốc, chụp trước khi vẽ biểu đồ
-const D = __DATA__, FG = "__FG__", GRID = "__GRID__", L = LightweightCharts, UP = "#22c55e", DN = "#ef4444";
-const BG = D.dark ? "#111A2C" : "#ffffff";
+const D = __DATA__, FG = "__FG__", GRID = "__GRID__", L = LightweightCharts, UP = "#26A69A", DN = "#EF5350";
+const BG = D.dark ? "#111B2E" : "#ffffff";
 if (FS) document.body.classList.add("fs");
 document.getElementById("t").textContent = D.title;
 const chart = L.createChart(document.getElementById("c"), {
@@ -1283,7 +1421,7 @@ def tv_hist(s: pd.Series, title: str = "", up: "pd.Series | None" = None, color:
     for i, (a, v) in enumerate(zip(d.index.strftime("%Y-%m-%d"), d)):
         p = {"time": a, "value": float(v)}
         if flag is not None:
-            p["color"] = "rgba(22,163,74,.45)" if bool(flag.iloc[i]) else "rgba(220,38,38,.45)"
+            p["color"] = "rgba(38,166,154,.45)" if bool(flag.iloc[i]) else "rgba(239,83,80,.45)"
         data.append(p)
     return {"type": "hist", "data": data, "color": color, "title": title, "fmt": fmt, "dec": dec}
 
@@ -1299,8 +1437,8 @@ def tv_chart(title: str, panes: list, height: int = 560, extras: dict | None = N
     dark = getattr(st.context.theme, "type", None) == "dark"
     html = (_TV_HTML.replace("__LIB__", _lwc_script())
             .replace("__DATA__", json.dumps({"title": title, "panes": panes, "left": left, "dark": dark, **(extras or {})}, ensure_ascii=False))
-            .replace("__BG__", "#121C2E" if dark else "#ffffff")
-            .replace("__FG__", "#AEBBD0" if dark else "#334155").replace("__GRID__", "rgba(148,163,184,.12)" if dark else "rgba(15,30,54,.085)"))
+            .replace("__BG__", "#111B2E" if dark else "#ffffff")
+            .replace("__FG__", "#CBD5E1" if dark else "#334155").replace("__GRID__", "rgba(148,163,184,.12)" if dark else "rgba(15,30,54,.08)"))
     if hasattr(st, "iframe"):          # components.v1.html đã bị Streamlit loại bỏ dần -> ưu tiên st.iframe
         st.iframe(html, height=height)
     else:

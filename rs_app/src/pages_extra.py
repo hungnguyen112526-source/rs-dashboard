@@ -16,8 +16,8 @@ import streamlit as st
 from src import auth, engine, ui
 
 ROOT = Path(__file__).resolve().parent.parent  # thư mục rs_app/
-GREEN, RED, BLUE, AMBER = "#16a34a", "#dc2626", "#2F6FD0", "#f59e0b"
-GRID = "rgba(128,128,128,.18)"
+GREEN, RED, BLUE, AMBER = "#26A69A", "#EF5350", "#2563EB", "#D97706"
+GRID = "rgba(128,128,128,.16)"
 
 
 # ----------------------------------------------------------------------------
@@ -577,7 +577,7 @@ def _world_perf(c: pd.Series) -> dict:
 def _pct_color(v):
     if v is None or pd.isna(v):
         return ""
-    return f"color: {GREEN}" if v > 0 else (f"color: {RED}" if v < 0 else "")
+    return f"color: {GREEN}; font-weight: 600" if v > 0 else (f"color: {RED}; font-weight: 600" if v < 0 else "")
 
 
 def _world_card(world, vnindex: pd.DataFrame | None = None):

@@ -30,10 +30,8 @@ _CLEAN = ASSETS / "logo-clean.png"
 _FAVICON = _CLEAN if _CLEAN.is_file() else ASSETS / "favicon-192.png"
 _LOGO = _ICON = _CLEAN if _CLEAN.is_file() else ASSETS / "logo-mark.png"
 # thiếu file ảnh thì dùng emoji / bỏ logo sidebar, không để app sập
-st.set_page_config(page_title="FinSight", page_icon=str(_FAVICON) if _FAVICON.is_file() else "📈",
+st.set_page_config(page_title="FinSight — Phân tích RS & Dòng tiền", page_icon=str(_FAVICON) if _FAVICON.is_file() else "📈",
                    layout="wide", initial_sidebar_state="auto")
-if _LOGO.is_file():
-    st.logo(str(_LOGO), size="medium", icon_image=str(_ICON) if _ICON.is_file() else None)
 ui.apply_css()
 
 auth.ensure_admin()
@@ -41,6 +39,9 @@ auth.init_session()
 if not st.session_state.get("authenticated"):
     ui.render_auth_portal()
     st.stop()
+
+if _LOGO.is_file():
+    st.logo(str(_LOGO), size="medium", icon_image=str(_ICON) if _ICON.is_file() else None)
 
 user = st.session_state["user"]
 is_admin = user.get("role") == "admin"
