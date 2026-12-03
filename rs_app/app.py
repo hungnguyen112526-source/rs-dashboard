@@ -73,26 +73,9 @@ ui.set_chart_context(vnindex)   # chỉ báo dùng được biến vnindex ở m
 # ---- Sidebar: thương hiệu (trên), menu thu gọn theo nhóm, mốc dữ liệu & thẻ người dùng tích hợp nút Thoát ----
 with st.sidebar:
     ui.render_sidebar_brand()
-    nav_slot = st.container(key="side_nav")     # menu mục lục: được vẽ ở cuối file (cần có `sections` trước)
-
     st.html(f'<div class="side-status"><span class="side-dot"></span>'
             f'<span>Dữ liệu đến <b>{html.escape(as_of)}</b> · {stocks["ticker"].nunique()} mã</span></div>')
-
-    with st.container(key="side_foot"):
-        _src = pages_extra.load_json("price_source_log.json")     # do fetch_data.py ghi (nguồn giá của từng mã)
-        if isinstance(_src, dict) and _src.get("counts"):
-            _c = _src["counts"]
-            with st.expander("Nguồn cấp dữ liệu giá"):
-                st.caption(f"TradingView: **{_c.get('tv', 0)}** · vnstock: **{_c.get('vnstock', 0)}**"
-                           + (" · TradingView đang tắt" if _src.get("tv_disabled") else "")
-                           + (f"\n\nCập nhật: {_src['updated_at']}" if _src.get("updated_at") else ""))
-                if is_admin:
-                    _fb = {t: v for t, v in (_src.get("tickers") or {}).items() if v.get("source") != "tv"}
-                    if _fb or _src.get("tv_disabled"):
-                        if _src.get("tv_disabled_reason"):
-                            st.caption(f"Lý do TV tắt: {_src['tv_disabled_reason']}")
-                        for t, v in list(_fb.items())[:60]:
-                            st.caption(f"**{t}** · {v.get('source')} · {v.get('note', '')}")
+    nav_slot = st.container(key="side_nav")     # menu mục lục: được vẽ ở cuối file (cần có `sections` trước)
 
     _disp = str(user.get("fullname") or user["username"])
     with st.container(key="side_user"):
@@ -474,29 +457,18 @@ sections = {
 if is_admin:
     sections["Quản trị"] = [st.Page(page_admin, title="Quản trị hệ thống", icon=":material/shield_person:", url_path="admin")]
 PAGE_BY_PATH = {p.url_path: p for group in sections.values() for p in group}
-SECTION_ICONS = {
-    "Phân tích kỹ thuật": ":material/candlestick_chart:",
-    "Phân tích vĩ mô": ":material/public:",
-    "Tin tức & BCTC": ":material/newspaper:",
-    "Cá nhân & thực hành": ":material/bookmarks:",
-}
 
 
 def render_nav(groups: dict, container, current) -> None:
     """Menu mục lục tự vẽ (st.navigation chỉ dùng để định tuyến, position="hidden").
-    Mục nhiều trang: khối bấm để thu gọn/mở ra, tự mở mục đang xem. Mục chỉ có 1 trang: bấm thẳng, không lặp tên."""
-    cur = getattr(current, "url_path", None)
+    Mỗi nhóm có tiêu đề nhỏ viết hoa, các trang con luôn hiển thị (không cần bấm mở)."""
     with container:
         for name, group in groups.items():
-            if name and len(group) > 1:
-                label = f"{SECTION_ICONS.get(name, '')} {name}".strip()
-                with st.expander(label, expanded=any(pg.url_path == cur for pg in group)):
-                    for pg in group:
-                        st.page_link(pg, label=pg.title, icon=pg.icon, width="stretch")
-            else:
-                for pg in group:
-                    with st.container(key=f"nav_top_{pg.url_path}"):
-                        st.page_link(pg, label=pg.title, icon=pg.icon, width="stretch")
+            if name:
+                st.html(f'<div class="nav-group">{html.escape(name)}</div>')
+            for pg in group:
+                with st.container(key=f"nav_item_{pg.url_path}"):
+                    st.page_link(pg, label=pg.title, icon=pg.icon, width="stretch")
 
 
 current_page = st.navigation(sections, position="hidden")

@@ -482,6 +482,27 @@ a:focus-visible, button:focus-visible, [role="tab"]:focus-visible, [role="button
   .home-kpi-value { font-size: 1.35rem; } .home-kpi { min-height: 4.4rem; }
   [class*="st-key-card"] { border-radius: 12px !important; padding: .85rem .95rem !important; }
 }
+/* ===== Nâng cấp bố cục (ui-ux-pro-max): sidebar, thẻ, focus, số liệu ===== */
+[data-testid="stSidebarUserContent"] { padding-bottom: .9rem; }
+[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] { min-height: calc(100vh - 3.6rem); gap: .35rem; }
+[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] > *:has(.st-key-side_user),
+.st-key-side_user { margin-top: auto !important; }
+.side-brand { margin-bottom: .55rem; }
+.side-status { margin: 0 0 .6rem; }
+.nav-group { font-size: .68rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--fs-muted);
+  padding: .95rem .75rem .3rem; opacity: .9; }
+.st-key-side_nav { gap: 2px !important; }
+.st-key-side_nav [data-testid="stPageLink-NavLink"] { min-height: 40px; padding: .4rem .75rem; font-size: .9rem; border-radius: 10px; cursor: pointer; }
+.st-key-side_nav [data-testid="stPageLink-NavLink"]:focus-visible { outline: 2px solid var(--fs-ring); outline-offset: -2px; }
+.st-key-side_nav [data-testid="stPageLink-NavLink"][aria-current="page"] { background: var(--fs-accent-tint); color: var(--fs-text); }
+.st-key-side_nav [data-testid="stPageLink-NavLink"][aria-current="page"]::before { top: 18%; bottom: 18%; width: 3px; }
+.st-key-side_user { background: var(--fs-card) !important; box-shadow: var(--fs-card-shadow); }
+
+[class*="st-key-card"] { transition: border-color .2s ease, box-shadow .25s ease; }
+[class*="st-key-card"]:hover { border-color: var(--fs-line-strong) !important; }
+.home-kpi-value, [data-testid="stMetricValue"] { font-feature-settings: "tnum" 1, "lnum" 1; }
+.pg-sub, .home-kpi-label, [data-testid="stCaptionContainer"] { line-height: 1.5; }
+
 </style>
 """
 
@@ -593,13 +614,29 @@ def section(title: str) -> None:
 AUTH_CSS = """
 <style>
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] { display: none !important; }
-.block-container { padding-top: 8vh; max-width: 460px; }
+[data-testid="stMain"] .block-container {
+  max-width: 430px; min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+  padding-top: 2rem !important; padding-bottom: 2rem !important;
+}
 [data-testid="stApp"] {
-  background: radial-gradient(75% 50% at 50% 0%, var(--fs-accent-tint), transparent 72%),
+  background: radial-gradient(75% 55% at 50% 0%, var(--fs-accent-tint), transparent 72%),
               radial-gradient(60% 45% at 100% 100%, var(--fs-tint), transparent 70%), var(--fs-bg);
 }
+.st-key-card_auth { padding: 1.6rem 1.5rem 1.3rem !important; border-radius: 18px !important; box-shadow: var(--fs-card-shadow), 0 24px 60px -28px rgba(0,0,0,.35); }
 .auth-title span { color: var(--fs-accent); }
-@media (max-width: 640px) { .block-container { padding-top: 3.2rem; } }
+.auth-head { margin-bottom: 1.1rem; }
+.auth-chips { display: flex; justify-content: center; gap: .4rem; margin-top: .7rem; flex-wrap: wrap; }
+.auth-chip { font-size: .7rem; font-weight: 600; padding: .14rem .6rem; border-radius: 99px; background: var(--fs-tint); color: var(--fs-primary); border: 1px solid var(--fs-line); }
+/* Tab Đăng nhập / Đăng ký dạng segmented control */
+.st-key-card_auth [data-testid="stTabs"] [data-baseweb="tab-list"] { background: var(--fs-subtle); border: 1px solid var(--fs-line); border-radius: 11px; padding: 3px; gap: 3px; }
+.st-key-card_auth [data-testid="stTabs"] button[role="tab"] { flex: 1; justify-content: center; border-radius: 8px; padding: .45rem .5rem; }
+.st-key-card_auth [data-testid="stTabs"] button[role="tab"][aria-selected="true"] { background: var(--fs-card); color: var(--fs-text); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.st-key-card_auth [data-testid="stTabs"] [data-baseweb="tab-highlight"], .st-key-card_auth [data-testid="stTabs"] [data-baseweb="tab-border"] { display: none !important; }
+.st-key-card_auth [data-testid="stForm"] { padding-top: .6rem; }
+.st-key-card_auth [data-testid="stWidgetLabel"] p { font-size: .78rem !important; }
+.st-key-card_auth [data-testid="stBaseButton-primaryFormSubmit"] { min-height: 44px; margin-top: .35rem; }
+.auth-foot { margin-top: 1rem; }
+@media (max-width: 640px) { [data-testid="stMain"] .block-container { padding: 1.2rem 1rem !important; } }
 </style>
 """
 
@@ -635,24 +672,24 @@ def render_auth_portal():
         st.markdown(
             f'<div class="auth-head"><div class="auth-logo">{_logo_html()}</div>'
             '<div class="auth-title">Fin<span>Sight</span></div>'
-            '<div class="auth-sub">Phân tích sức mạnh giá (RS), dòng tiền &amp; vĩ mô Việt Nam</div></div>',
+            '<div class="auth-sub">Phân tích sức mạnh giá (RS), dòng tiền &amp; vĩ mô Việt Nam</div>'
+            '<div class="auth-chips"><span class="auth-chip">RS</span><span class="auth-chip">Dòng tiền</span><span class="auth-chip">Vĩ mô</span></div></div>',
             unsafe_allow_html=True,
         )
         tab_login, tab_reg = st.tabs(["Đăng nhập", "Đăng ký"])
 
         with tab_login:
             with st.form("form_login", border=False):
-                uname = st.text_input("Tên đăng nhập", placeholder="Tên đăng nhập", icon=":material/person:", label_visibility="collapsed")
-                pwd = st.text_input("Mật khẩu", type="password", placeholder="Mật khẩu", icon=":material/lock:", label_visibility="collapsed")
+                uname = st.text_input("Tên đăng nhập", placeholder="Nhập tên đăng nhập", icon=":material/person:", autocomplete="username")
+                pwd = st.text_input("Mật khẩu", type="password", placeholder="Nhập mật khẩu", icon=":material/lock:", autocomplete="current-password")
                 go_btn = st.form_submit_button("Đăng nhập", width="stretch", type="primary")
             if go_btn:
-                ok, msg, user = auth.authenticate(uname, pwd)
+                with st.spinner("Đang đăng nhập..."):
+                    ok, msg, user = auth.authenticate(uname, pwd)
                 if ok and user:
                     auth.login(user)
                 else:
                     st.error(msg)
-            st.markdown('<div class="hint-box">Chưa có tài khoản? Chuyển sang tab <b>Đăng ký</b> — miễn phí, dùng được ngay.</div>',
-                        unsafe_allow_html=True)
 
         with tab_reg:
             with st.form("form_register", border=False):
@@ -673,11 +710,36 @@ def render_auth_portal():
 # Trang quản trị
 # ----------------------------------------------------------------------------
 
+def _render_price_source_admin() -> None:
+    """Nguồn cấp dữ liệu giá (trước đây ở sidebar) — chỉ admin thấy."""
+    try:
+        from src import pages_extra
+        src = pages_extra.load_json("price_source_log.json")
+    except Exception:  # noqa: BLE001
+        return
+    if not (isinstance(src, dict) and src.get("counts")):
+        return
+    c = src["counts"]
+    with st.container(border=True, key="card_admin_pricesrc"):
+        section("Nguồn cấp dữ liệu giá")
+        st.caption(f"TradingView: **{c.get('tv', 0)}** · vnstock: **{c.get('vnstock', 0)}**"
+                   + (" · TradingView đang tắt" if src.get("tv_disabled") else "")
+                   + (f" · Cập nhật: {src['updated_at']}" if src.get("updated_at") else ""))
+        fb = {t: v for t, v in (src.get("tickers") or {}).items() if v.get("source") != "tv"}
+        if src.get("tv_disabled_reason"):
+            st.caption(f"Lý do TV tắt: {src['tv_disabled_reason']}")
+        if fb:
+            with st.expander(f"Mã dùng nguồn dự phòng ({len(fb)})"):
+                for t, v in list(fb.items())[:60]:
+                    st.caption(f"**{t}** · {v.get('source')} · {v.get('note', '')}")
+
+
 def render_admin_page():
     page_header("shield", "Quản trị hệ thống", "Quản lý tài khoản, quyền truy cập và danh mục plugin chỉ báo")
     status = auth.storage_status()
     st.html(status_chip(status["label"], "ok" if status["ok"] else "warn") + (f' <span class="pg-sub" style="margin-left:.4rem">{_html.escape(status["detail"])}</span>' if status["detail"] else ""))
 
+    _render_price_source_admin()
     users = auth.list_users()
     with st.container(border=True, key="card_admin_users"):
         section(f"Danh sách tài khoản ({len(users)})")
