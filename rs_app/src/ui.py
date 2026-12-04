@@ -22,7 +22,8 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"] {
   font-family: "Material Symbols Rounded" !important;
 }
 
-[data-testid="stApp"] { background-color: var(--fs-bg); color: var(--fs-text); }
+/* Không đặt background-color cho stApp: để Streamlit tự vẽ (trùng token bg) — JS đồng bộ theme dùng chính màu nền này làm mốc đo */
+[data-testid="stApp"] { color: var(--fs-text); }
 [data-testid="stHeader"] { background: color-mix(in srgb, var(--fs-bg) 82%, transparent); backdrop-filter: blur(10px); }
 .block-container { padding-top: 2.5rem; padding-bottom: 3rem; max-width: 1420px; }
 footer, [data-testid="stDeployButton"] { display: none !important; }
@@ -112,8 +113,8 @@ h3 { font-size: 1.12rem !important; }
 [data-testid="stDataFrame"] { border-radius: 11px; overflow: hidden; border: 1px solid var(--fs-line); }
 [data-testid="stExpander"] details { border-radius: 12px; border: 1px solid var(--fs-line) !important; background: var(--fs-card); }
 [data-testid="stExpander"] summary p { font-weight: 600; font-size: .9rem; }
-[data-testid="stTabs"] [data-baseweb="tab-list"] { gap: .35rem; border-bottom: 1px solid var(--fs-line); }
-[data-testid="stTabs"] button[role="tab"] { font-weight: 600; font-size: .88rem; padding: .45rem .85rem; border-radius: 8px 8px 0 0; }
+[data-testid="stTabs"] [role="tablist"] { gap: .35rem; border-bottom: 1px solid var(--fs-line); }
+[data-testid="stTabs"] [role="tab"] { font-weight: 600; font-size: .88rem; padding: .45rem .85rem; border-radius: 8px 8px 0 0; }
 
 /* ===== Thanh bên (Sidebar): Thương hiệu + Menu thu gọn mượt + Thẻ tài khoản gọn ===== */
 [data-testid="stSidebar"] { background-color: var(--fs-sidebar) !important; border-right: 1px solid var(--fs-line); }
@@ -359,9 +360,9 @@ a:focus-visible, button:focus-visible, [role="tab"]:focus-visible, [role="button
 .st-key-side_user:hover .side-av { transform: scale(1.08); }
 
 /* 10. Tab & nhóm nút: chuyển trạng thái mượt */
-[data-testid="stTabs"] button[role="tab"] { transition: color .16s ease, background-color .16s ease; }
-[data-testid="stTabs"] button[role="tab"]:hover { background: var(--fs-tint); }
-[data-testid="stTabs"] [data-baseweb="tab-highlight"] { background-color: var(--fs-accent) !important; height: 3px !important; border-radius: 3px 3px 0 0; transition: all .28s var(--fx-ease) !important; }
+[data-testid="stTabs"] [role="tab"] { transition: color .16s ease, background-color .16s ease; }
+[data-testid="stTabs"] [role="tab"]:hover { background: var(--fs-tint); }
+[data-testid="stTabs"] [data-baseweb="tab-highlight"], [data-testid="stTabs"] .react-aria-SelectionIndicator { background-color: var(--fs-accent) !important; height: 3px !important; border-radius: 3px 3px 0 0; transition: all .28s var(--fx-ease) !important; }
 [data-testid="stButtonGroup"] button[data-variant="segmented_control"],
 [data-testid="stButtonGroup"] button[data-variant="pills"] { transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
 
@@ -451,8 +452,8 @@ a:focus-visible, button:focus-visible, [role="tab"]:focus-visible, [role="button
 @media (max-width: 820px) {
   .block-container { padding-top: 3.2rem; }
   .fx-heat { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
-  [data-testid="stTabs"] [data-baseweb="tab-list"] { overflow-x: auto; scrollbar-width: none; }
-  [data-testid="stTabs"] button[role="tab"] { white-space: nowrap; min-height: 40px; }
+  [data-testid="stTabs"] [role="tablist"] { overflow-x: auto; scrollbar-width: none; }
+  [data-testid="stTabs"] [role="tab"] { white-space: nowrap; min-height: 40px; }
   .home-hero { padding: 1.1rem 1.1rem 1rem !important; }
 }
 @media (max-width: 640px) {
@@ -460,6 +461,86 @@ a:focus-visible, button:focus-visible, [role="tab"]:focus-visible, [role="button
   .fx-spark, .fx-spark-line { width: 38%; height: 2.1rem; top: 1.3rem; }
   .fx-tile { min-height: 3.3rem; }
   [data-testid="stButtonGroup"] [role="radiogroup"], [data-testid="stButtonGroup"] [role="group"] { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; }
+}
+
+/* ===== Thanh bên v2: gọn, phẳng, chân ghim đáy ===== */
+[data-testid="stSidebarHeader"] { position: absolute; top: .55rem; right: .45rem; padding: 0 !important; min-height: 0 !important; height: auto !important; width: auto; z-index: 5; background: transparent; }
+[data-testid="stSidebarHeader"] [data-testid="stLogoLink"], [data-testid="stSidebarHeader"] [data-testid="stSidebarLogo"], [data-testid="stSidebarHeader"] a { display: none !important; }
+[data-testid="stSidebarCollapseButton"] button { color: var(--fs-muted); opacity: .75; transition: opacity .15s, background-color .15s; border-radius: var(--fs-r-sm); }
+[data-testid="stSidebarCollapseButton"] button:hover { opacity: 1; background: var(--fs-tint); }
+[data-testid="stSidebarUserContent"] { padding: 1.15rem 0 .85rem !important; }
+[data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] { min-height: calc(100dvh - 2.4rem); gap: .2rem; }
+.side-brand { padding: 0 1.9rem .85rem .2rem; margin-bottom: .55rem; }
+.side-brand-sub { white-space: nowrap; }
+.st-key-side_nav { gap: 2px !important; margin: .15rem 0 .5rem; }
+.st-key-side_nav [data-testid="stExpander"] { margin: 0 !important; }
+.st-key-side_nav [data-testid="stExpander"] details { background: transparent !important; box-shadow: none !important; }
+.st-key-side_nav [data-testid="stExpander"] details[open] { background: transparent !important; box-shadow: none !important; }
+.st-key-side_nav [data-testid="stExpander"] summary { padding: .3rem .7rem !important; min-height: 38px; }
+.st-key-side_nav [data-testid="stExpander"] summary p { font-size: .88rem !important; }
+.st-key-side_nav [data-testid="stExpander"] details[open] > summary { color: var(--fs-text); border-bottom: 0 !important; }
+.st-key-side_nav [data-testid="stExpander"] details[open] > summary [data-testid="stIconMaterial"] { color: var(--fs-primary); }
+.st-key-side_nav [data-testid="stExpanderDetails"], .st-key-side_nav [data-testid="stExpanderDetails"] > [data-testid="stVerticalBlock"] { gap: 1px !important; }
+.st-key-side_nav [data-testid="stExpanderDetails"] { margin-left: 1.05rem; padding: .1rem 0 .3rem .5rem !important; }
+.st-key-side_nav [data-testid="stExpanderDetails"]::before { top: .15rem; bottom: .3rem; width: 1px; background: var(--fs-line-strong); opacity: .7; }
+.st-key-side_nav [data-testid="stExpanderDetails"] [data-testid="stElementContainer"] { margin: 0 !important; }
+.st-key-side_nav [data-testid="stExpanderDetails"] [data-testid="stPageLink-NavLink"] { min-height: 34px; padding: .22rem .65rem; font-size: .85rem; }
+.st-key-side_nav [data-testid="stExpanderDetails"] [data-testid="stPageLink-NavLink"][aria-current="page"]::before { left: -.5rem; top: 22%; bottom: 22%; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-side_foot) { margin-top: auto; }
+.st-key-side_foot { padding-top: .8rem; gap: .5rem !important; border-top: 1px solid var(--fs-line); }
+.side-status { background: transparent; border: 0; padding: 0 .25rem; margin: 0; font-size: .72rem; }
+.st-key-side_user { margin-top: 0; background: var(--fs-subtle); }
+
+.st-key-fs_ping, [data-testid="stLayoutWrapper"]:has(> .st-key-fs_ping) { display: none !important; }
+
+/* ===== Bố cục chung: khoảng cách dọc thống nhất, thanh công cụ gọn ===== */
+.block-container { max-width: 1360px; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] { gap: .9rem; }
+.pg-head { margin-bottom: .6rem; }
+.home-sec { margin: 1.1rem 0 .4rem; }
+[data-testid="stCaptionContainer"] { line-height: 1.45; }
+[data-testid="stSelectbox"] label p, [data-testid="stTextInput"] label p, [data-testid="stNumberInput"] label p,
+[data-testid="stDateInput"] label p, [data-testid="stMultiSelect"] label p { font-size: .8rem; font-weight: 600; color: var(--fs-muted); }
+[data-testid="stTabs"] [role="tablist"] { gap: .25rem; border-bottom: 1px solid var(--fs-line); }
+[data-testid="stDataFrame"], [data-testid="stDataEditor"] { margin-bottom: .1rem; }
+
+/* Hàng thẻ KPI cao bằng nhau (ghi chú dài không làm lệch hàng) */
+[data-testid="stHorizontalBlock"]:has([class*="st-key-card_kpi"]) { align-items: stretch; }
+[data-testid="stHorizontalBlock"]:has([class*="st-key-card_kpi"]) > [data-testid="stColumn"] > [data-testid="stVerticalBlock"],
+[data-testid="stHorizontalBlock"]:has([class*="st-key-card_kpi"]) > [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"],
+[data-testid="stHorizontalBlock"]:has([class*="st-key-card_kpi"]) [class*="st-key-card_kpi"] { height: 100%; }
+
+/* ===== Cổng đăng nhập hai cột ===== */
+[data-testid="stMainBlockContainer"]:has(.st-key-card_auth) > [data-testid="stVerticalBlock"] { flex: 1; justify-content: center; }
+[data-testid="stMainBlockContainer"]:has(.st-key-card_auth) { max-width: 940px; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding-top: 2rem; padding-bottom: 2rem; }
+.st-key-card_auth { padding: 0 !important; overflow: hidden; border-radius: var(--fs-r-xl) !important; box-shadow: 0 30px 70px -30px rgba(8,16,34,.5), var(--fs-card-shadow); }
+.st-key-card_auth [data-testid="stHorizontalBlock"] { gap: 0 !important; align-items: stretch; }
+.st-key-auth_left { height: 100%; padding: 2.4rem 2.2rem; position: relative; overflow: hidden;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--fs-primary) 14%, var(--fs-card)), color-mix(in srgb, var(--fs-accent) 16%, var(--fs-card))); border-right: 1px solid var(--fs-line); }
+.st-key-auth_left::after { content: ""; position: absolute; width: 320px; height: 320px; right: -140px; bottom: -150px; border-radius: 50%; background: radial-gradient(closest-side, var(--fs-accent-tint), transparent); pointer-events: none; }
+.st-key-auth_right { padding: 2.4rem 2.2rem 1.6rem; }
+.auth-brand { position: relative; z-index: 1; }
+.auth-brand .auth-logo { margin: 0 0 1rem; width: 72px; height: 72px; }
+.auth-brand .auth-title { font-size: 2rem; text-align: left; }
+.auth-brand .auth-sub { font-size: .92rem; margin-top: .35rem; max-width: 20rem; }
+.auth-feats { margin: 1.7rem 0 0; padding: 0; display: grid; gap: 1rem; }
+.auth-feat { display: flex; gap: .75rem; align-items: flex-start; }
+.auth-feats .fi { flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 10px; display: grid; place-items: center; color: var(--fs-primary); background: var(--fs-card); border: 1px solid var(--fs-line); }
+.auth-feats b { display: block; font-size: .88rem; color: var(--fs-text); letter-spacing: -.01em; }
+.auth-feats span { display: block; font-size: .8rem; color: var(--fs-muted); line-height: 1.45; margin-top: .1rem; }
+.auth-form-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; color: var(--fs-text); margin: 0 0 .15rem; }
+.auth-form-sub { font-size: .84rem; color: var(--fs-muted); margin: 0 0 1rem; }
+.st-key-auth_right [data-testid="stTabs"] [role="tablist"] { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.st-key-auth_right [data-testid="stTabs"] [role="tab"] { justify-content: center; min-height: 42px; font-weight: 600; }
+.st-key-auth_right [data-testid="stTextInput"] [data-baseweb="input"] { min-height: 44px; }
+.st-key-auth_right [data-testid="stBaseButton-primaryFormSubmit"] { min-height: 46px; font-size: .95rem; font-weight: 700; margin-top: .25rem; }
+.st-key-auth_right .auth-foot { margin-top: 1.1rem; }
+@media (max-width: 820px) {
+  .st-key-auth_left { padding: 1.6rem 1.4rem 1.2rem; border-right: 0; border-bottom: 1px solid var(--fs-line); }
+  .st-key-auth_right { padding: 1.4rem 1.4rem 1.2rem; }
+  .auth-feats { display: none; }
+  .auth-brand .auth-logo { width: 56px; height: 56px; margin-bottom: .6rem; }
+  .auth-brand .auth-title { font-size: 1.6rem; }
 }
 
 /* Tôn trọng người dùng bật "giảm chuyển động" */
@@ -482,27 +563,6 @@ a:focus-visible, button:focus-visible, [role="tab"]:focus-visible, [role="button
   .home-kpi-value { font-size: 1.35rem; } .home-kpi { min-height: 4.4rem; }
   [class*="st-key-card"] { border-radius: 12px !important; padding: .85rem .95rem !important; }
 }
-/* ===== Nâng cấp bố cục (ui-ux-pro-max): sidebar, thẻ, focus, số liệu ===== */
-[data-testid="stSidebarUserContent"] { padding-bottom: .9rem; }
-[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] { min-height: calc(100vh - 3.6rem); gap: .35rem; }
-[data-testid="stSidebarUserContent"] > [data-testid="stVerticalBlock"] > *:has(.st-key-side_user),
-.st-key-side_user { margin-top: auto !important; }
-.side-brand { margin-bottom: .55rem; }
-.side-status { margin: 0 0 .6rem; }
-.nav-group { font-size: .68rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--fs-muted);
-  padding: .95rem .75rem .3rem; opacity: .9; }
-.st-key-side_nav { gap: 2px !important; }
-.st-key-side_nav [data-testid="stPageLink-NavLink"] { min-height: 40px; padding: .4rem .75rem; font-size: .9rem; border-radius: 10px; cursor: pointer; }
-.st-key-side_nav [data-testid="stPageLink-NavLink"]:focus-visible { outline: 2px solid var(--fs-ring); outline-offset: -2px; }
-.st-key-side_nav [data-testid="stPageLink-NavLink"][aria-current="page"] { background: var(--fs-accent-tint); color: var(--fs-text); }
-.st-key-side_nav [data-testid="stPageLink-NavLink"][aria-current="page"]::before { top: 18%; bottom: 18%; width: 3px; }
-.st-key-side_user { background: var(--fs-card) !important; box-shadow: var(--fs-card-shadow); }
-
-[class*="st-key-card"] { transition: border-color .2s ease, box-shadow .25s ease; }
-[class*="st-key-card"]:hover { border-color: var(--fs-line-strong) !important; }
-.home-kpi-value, [data-testid="stMetricValue"] { font-feature-settings: "tnum" 1, "lnum" 1; }
-.pg-sub, .home-kpi-label, [data-testid="stCaptionContainer"] { line-height: 1.5; }
-
 </style>
 """
 
@@ -540,15 +600,68 @@ def is_dark() -> bool:
     return getattr(st.context.theme, "type", None) == "dark"
 
 
+def _token_block(name: str) -> str:
+    t = _TOKENS[name]
+    return ";".join(f"--fs-{k.replace('_', '-')}:{v}" for k, v in t.items()) + f";--fs-shadow:{t['btn_shadow']}"
+
+
 def _tokens_css() -> str:
-    t = _TOKENS["dark" if is_dark() else "light"]
-    vars_str = ";".join(f"--fs-{k.replace('_', '-')}:{v}" for k, v in t.items())
-    return f"<style>:root{{{vars_str};--fs-shadow:{t['btn_shadow']};}}</style>"
+    """Token mặc định theo theme máy chủ đoán được, nhưng thuộc tính data-fs-theme (do JS đặt theo màu nền thật của app) ghi đè ngay,
+    nên đổi sáng/tối trong menu Settings đổi màu tức thì, không cần chạy lại app."""
+    guess = "dark" if is_dark() else "light"
+    return (f"<style>:root{{{_token_block(guess)}}}"
+            f":root[data-fs-theme=\"light\"]{{{_token_block('light')};color-scheme:light}}"
+            f":root[data-fs-theme=\"dark\"]{{{_token_block('dark')};color-scheme:dark}}</style>")
+
+
+_THEME_JS = """
+(function () {
+  var R = document.documentElement;
+  R.dataset.fsServer = "__SERVER__";
+  if (window.__fsThemeWatch) { return; }
+  window.__fsThemeWatch = true;
+  var tries = 0, lastT = null, nextAt = 0;
+  function actual() {
+    var a = document.querySelector('[data-testid="stApp"]'); if (!a) { return null; }
+    var m = getComputedStyle(a).backgroundColor.match(/[\\d.]+/g); if (!m) { return null; }
+    return (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 128 ? "dark" : "light";
+  }
+  function rerun() {
+    // Ưu tiên ô nhập ẩn (ổn định hơn): đổi giá trị rồi xác nhận để Streamlit chạy lại; dự phòng là phím tắt R.
+    var box = document.querySelector('.st-key-fs_ping input');
+    if (box && tries < 3) {
+      var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      setter.call(box, String(Date.now()));
+      box.dispatchEvent(new Event('input', {bubbles: true}));
+      box.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true}));
+      box.dispatchEvent(new FocusEvent('focusout', {bubbles: true}));
+      return;
+    }
+    document.dispatchEvent(new KeyboardEvent('keydown', {key: 'r', code: 'KeyR', keyCode: 82, which: 82, bubbles: true}));
+  }
+  function sync() {
+    var t = actual(); if (!t) { return; }
+    if (R.dataset.fsTheme !== t) { R.dataset.fsTheme = t; }
+    if (t === R.dataset.fsServer) { tries = 0; lastT = null; return; }
+    // Biểu đồ vẽ phía máy chủ cần chạy lại (phím tắt R của Streamlit; không reload trang nên giữ đăng nhập).
+    // Máy chủ đôi khi còn báo theme cũ ngay sau khi đổi, nên thử lại tối đa 3 lần, cách nhau 2,5 giây.
+    if (lastT !== t) { lastT = t; tries = 0; nextAt = Date.now() + 500; }
+    if (tries < 3 && Date.now() >= nextAt) { tries++; nextAt = Date.now() + 2500; rerun(); }
+  }
+  setInterval(sync, 300); sync();
+})();
+"""
 
 
 def apply_css():
     st.markdown(_tokens_css() + CSS, unsafe_allow_html=True)
     st.html(_icon_css())
+    try:    # st.html chạy được JS chỉ từ bản Streamlit mới; bản cũ thì bỏ qua (tokens vẫn theo theme máy chủ như trước)
+        st.html("<script>" + _THEME_JS.replace("__SERVER__", "dark" if is_dark() else "light") + "</script>", unsafe_allow_javascript=True)
+    except TypeError:
+        pass
+    with st.container(key="fs_ping"):       # ô ẩn để JS yêu cầu chạy lại khi người dùng đổi theme (xem _THEME_JS)
+        st.text_input("fs_ping", key="_fs_ping", label_visibility="collapsed")
 
 
 # ----------------------------------------------------------------------------
@@ -613,30 +726,13 @@ def section(title: str) -> None:
 
 AUTH_CSS = """
 <style>
-[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] { display: none !important; }
-[data-testid="stMain"] .block-container {
-  max-width: 430px; min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
-  padding-top: 2rem !important; padding-bottom: 2rem !important;
-}
 [data-testid="stApp"] {
-  background: radial-gradient(75% 55% at 50% 0%, var(--fs-accent-tint), transparent 72%),
-              radial-gradient(60% 45% at 100% 100%, var(--fs-tint), transparent 70%), var(--fs-bg);
+  background-image: radial-gradient(70% 55% at 50% 42%, var(--fs-accent-tint), transparent 75%),
+                    radial-gradient(50% 40% at 0% 0%, var(--fs-tint), transparent 70%);
+  background-attachment: fixed;
 }
-.st-key-card_auth { padding: 1.6rem 1.5rem 1.3rem !important; border-radius: 18px !important; box-shadow: var(--fs-card-shadow), 0 24px 60px -28px rgba(0,0,0,.35); }
 .auth-title span { color: var(--fs-accent); }
-.auth-head { margin-bottom: 1.1rem; }
-.auth-chips { display: flex; justify-content: center; gap: .4rem; margin-top: .7rem; flex-wrap: wrap; }
-.auth-chip { font-size: .7rem; font-weight: 600; padding: .14rem .6rem; border-radius: 99px; background: var(--fs-tint); color: var(--fs-primary); border: 1px solid var(--fs-line); }
-/* Tab Đăng nhập / Đăng ký dạng segmented control */
-.st-key-card_auth [data-testid="stTabs"] [data-baseweb="tab-list"] { background: var(--fs-subtle); border: 1px solid var(--fs-line); border-radius: 11px; padding: 3px; gap: 3px; }
-.st-key-card_auth [data-testid="stTabs"] button[role="tab"] { flex: 1; justify-content: center; border-radius: 8px; padding: .45rem .5rem; }
-.st-key-card_auth [data-testid="stTabs"] button[role="tab"][aria-selected="true"] { background: var(--fs-card); color: var(--fs-text); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
-.st-key-card_auth [data-testid="stTabs"] [data-baseweb="tab-highlight"], .st-key-card_auth [data-testid="stTabs"] [data-baseweb="tab-border"] { display: none !important; }
-.st-key-card_auth [data-testid="stForm"] { padding-top: .6rem; }
-.st-key-card_auth [data-testid="stWidgetLabel"] p { font-size: .78rem !important; }
-.st-key-card_auth [data-testid="stBaseButton-primaryFormSubmit"] { min-height: 44px; margin-top: .35rem; }
-.auth-foot { margin-top: 1rem; }
-@media (max-width: 640px) { [data-testid="stMain"] .block-container { padding: 1.2rem 1rem !important; } }
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] { display: none !important; }
 </style>
 """
 
@@ -665,81 +761,67 @@ def render_sidebar_brand(subtitle: str = "Cổ phiếu & Vĩ mô Việt Nam") ->
     )
 
 
+def _auth_features() -> str:
+    feats = (("trend", "Xếp hạng RS 1–99", "Tìm cổ phiếu và ngành dẫn dắt thị trường theo từng khung thời gian."),
+             ("flow", "Dòng tiền & khối lượng", "Lọc mã tích luỹ, bung nở và theo dõi thanh khoản toàn thị trường."),
+             ("chat", "Trợ lý AI tại chỗ", "Hỏi đáp trực tiếp trên dữ liệu RS, BCTC, vĩ mô đang xem."))
+    items = "".join(f'<div class="auth-feat"><div class="fi fs-ic">{icon_svg(i)}</div><div><b>{t}</b><span>{d}</span></div></div>' for i, t, d in feats)
+    return f'<div class="auth-feats">{items}</div>'
+
+
 def render_auth_portal():
-    """Cổng đăng nhập: thẻ gọn ở giữa trang, không sidebar."""
+    """Cổng đăng nhập: thẻ rộng chia hai cột (thương hiệu | biểu mẫu), căn giữa theo cả hai chiều, không sidebar."""
     st.markdown(AUTH_CSS, unsafe_allow_html=True)
     with st.container(border=True, key="card_auth"):
-        st.markdown(
-            f'<div class="auth-head"><div class="auth-logo">{_logo_html()}</div>'
-            '<div class="auth-title">Fin<span>Sight</span></div>'
-            '<div class="auth-sub">Phân tích sức mạnh giá (RS), dòng tiền &amp; vĩ mô Việt Nam</div>'
-            '<div class="auth-chips"><span class="auth-chip">RS</span><span class="auth-chip">Dòng tiền</span><span class="auth-chip">Vĩ mô</span></div></div>',
-            unsafe_allow_html=True,
-        )
-        tab_login, tab_reg = st.tabs(["Đăng nhập", "Đăng ký"])
+        left, right = st.columns([1, 1.05], gap="xxsmall")
+        with left.container(key="auth_left"):
+            st.html(f'<div class="auth-brand"><div class="auth-logo">{_logo_html()}</div>'
+                    '<div class="auth-title">Fin<span>Sight</span></div>'
+                    '<div class="auth-sub">Phân tích sức mạnh giá (RS), dòng tiền &amp; vĩ mô thị trường Việt Nam</div>'
+                    f'{_auth_features()}</div>')
+        with right.container(key="auth_right"):
+            tab_login, tab_reg = st.tabs(["Đăng nhập", "Đăng ký"])
 
-        with tab_login:
-            with st.form("form_login", border=False):
-                uname = st.text_input("Tên đăng nhập", placeholder="Nhập tên đăng nhập", icon=":material/person:", autocomplete="username")
-                pwd = st.text_input("Mật khẩu", type="password", placeholder="Nhập mật khẩu", icon=":material/lock:", autocomplete="current-password")
-                go_btn = st.form_submit_button("Đăng nhập", width="stretch", type="primary")
-            if go_btn:
-                with st.spinner("Đang đăng nhập..."):
+            with tab_login:
+                st.html('<div class="auth-form-title">Chào mừng trở lại</div><div class="auth-form-sub">Đăng nhập để xem bảng điều khiển của bạn.</div>')
+                with st.form("form_login", border=False):
+                    uname = st.text_input("Tên đăng nhập", placeholder="Tên đăng nhập", icon=":material/person:", label_visibility="collapsed")
+                    pwd = st.text_input("Mật khẩu", type="password", placeholder="Mật khẩu", icon=":material/lock:", label_visibility="collapsed")
+                    go_btn = st.form_submit_button("Đăng nhập", width="stretch", type="primary")
+                if go_btn:
                     ok, msg, user = auth.authenticate(uname, pwd)
-                if ok and user:
-                    auth.login(user)
-                else:
-                    st.error(msg)
+                    if ok and user:
+                        auth.login(user)
+                    else:
+                        st.error(msg)
+                st.markdown('<div class="hint-box">Chưa có tài khoản? Chuyển sang tab <b>Đăng ký</b> — miễn phí, dùng được ngay.</div>',
+                            unsafe_allow_html=True)
 
-        with tab_reg:
-            with st.form("form_register", border=False):
-                fullname = st.text_input("Họ và tên", icon=":material/badge:")
-                email = st.text_input("Email", icon=":material/mail:")
-                new_user = st.text_input("Tên đăng nhập", icon=":material/person:", help="3–20 ký tự: chữ không dấu, số, gạch dưới")
-                pw1 = st.text_input("Mật khẩu", type="password", icon=":material/lock:", help=f"Tối thiểu {auth.MIN_PASSWORD_LEN} ký tự, gồm cả chữ và số")
-                pw2 = st.text_input("Nhập lại mật khẩu", type="password", icon=":material/lock_reset:")
-                reg_btn = st.form_submit_button("Tạo tài khoản", width="stretch", type="primary")
-            if reg_btn:
-                ok, msg = auth.register_user(new_user, fullname, email, pw1, pw2)
-                (st.success if ok else st.error)(msg)
+            with tab_reg:
+                st.html('<div class="auth-form-title">Tạo tài khoản</div><div class="auth-form-sub">Miễn phí, dùng được ngay sau khi đăng ký.</div>')
+                with st.form("form_register", border=False):
+                    fullname = st.text_input("Họ và tên", icon=":material/badge:")
+                    email = st.text_input("Email", icon=":material/mail:")
+                    new_user = st.text_input("Tên đăng nhập", icon=":material/person:", help="3–20 ký tự: chữ không dấu, số, gạch dưới")
+                    pw1 = st.text_input("Mật khẩu", type="password", icon=":material/lock:", help=f"Tối thiểu {auth.MIN_PASSWORD_LEN} ký tự, gồm cả chữ và số")
+                    pw2 = st.text_input("Nhập lại mật khẩu", type="password", icon=":material/lock_reset:")
+                    reg_btn = st.form_submit_button("Tạo tài khoản", width="stretch", type="primary")
+                if reg_btn:
+                    ok, msg = auth.register_user(new_user, fullname, email, pw1, pw2)
+                    (st.success if ok else st.error)(msg)
 
-        st.markdown('<div class="auth-foot">Công cụ sàng lọc dữ liệu, không phải khuyến nghị đầu tư.</div>', unsafe_allow_html=True)
+            st.markdown('<div class="auth-foot">Công cụ sàng lọc dữ liệu, không phải khuyến nghị đầu tư.</div>', unsafe_allow_html=True)
 
 
 # ----------------------------------------------------------------------------
 # Trang quản trị
 # ----------------------------------------------------------------------------
 
-def _render_price_source_admin() -> None:
-    """Nguồn cấp dữ liệu giá (trước đây ở sidebar) — chỉ admin thấy."""
-    try:
-        from src import pages_extra
-        src = pages_extra.load_json("price_source_log.json")
-    except Exception:  # noqa: BLE001
-        return
-    if not (isinstance(src, dict) and src.get("counts")):
-        return
-    c = src["counts"]
-    with st.container(border=True, key="card_admin_pricesrc"):
-        section("Nguồn cấp dữ liệu giá")
-        st.caption(f"TradingView: **{c.get('tv', 0)}** · vnstock: **{c.get('vnstock', 0)}**"
-                   + (" · TradingView đang tắt" if src.get("tv_disabled") else "")
-                   + (f" · Cập nhật: {src['updated_at']}" if src.get("updated_at") else ""))
-        fb = {t: v for t, v in (src.get("tickers") or {}).items() if v.get("source") != "tv"}
-        if src.get("tv_disabled_reason"):
-            st.caption(f"Lý do TV tắt: {src['tv_disabled_reason']}")
-        if fb:
-            with st.expander(f"Mã dùng nguồn dự phòng ({len(fb)})"):
-                for t, v in list(fb.items())[:60]:
-                    st.caption(f"**{t}** · {v.get('source')} · {v.get('note', '')}")
-
-
 def render_admin_page():
     page_header("shield", "Quản trị hệ thống", "Quản lý tài khoản, quyền truy cập và danh mục plugin chỉ báo")
     status = auth.storage_status()
     st.html(status_chip(status["label"], "ok" if status["ok"] else "warn") + (f' <span class="pg-sub" style="margin-left:.4rem">{_html.escape(status["detail"])}</span>' if status["detail"] else ""))
 
-    _render_price_source_admin()
     users = auth.list_users()
     with st.container(border=True, key="card_admin_users"):
         section(f"Danh sách tài khoản ({len(users)})")

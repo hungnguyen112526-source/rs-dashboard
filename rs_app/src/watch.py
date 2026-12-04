@@ -32,7 +32,7 @@ def render(stocks: pd.DataFrame, username: str, scores: pd.DataFrame, vol_day: p
     rs_map = dict(zip(scores["ticker"], scores["RS"])) if len(scores) else {}
     ui.page_header("star", "Danh sách theo dõi", "Mã bạn quan tâm kèm ghi chú, điểm RS và biểu đồ")
     if not auth.redis_enabled():
-        st.warning("Chưa bật Redis (Upstash): danh sách được lưu file cục bộ và có thể mất khi máy chủ khởi động lại.")
+        st.caption(":material/info: Chưa bật Redis (Upstash): danh sách lưu file cục bộ và có thể mất khi máy chủ khởi động lại.")
     items = auth.get_watchlist(username)
     tickers = sorted(stocks["ticker"].unique())
     with st.container(key="fbar_watch"):
@@ -73,7 +73,9 @@ def render(stocks: pd.DataFrame, username: str, scores: pd.DataFrame, vol_day: p
         column_config={"Mã": ui.CODE_COLUMN, "RS": ui.RS_COLUMN,
                        "Giá đóng cửa": st.column_config.NumberColumn(format="%.2f"),
                        "% 1 phiên": st.column_config.NumberColumn(format="%+.2f%%"),
-                       "Ghi chú": st.column_config.TextColumn(max_chars=300, width="large")})
+                       "Ghi chú": st.column_config.TextColumn(max_chars=300, width="large"),
+                       "Ngày thêm": st.column_config.TextColumn(width="small"),
+                       "Bỏ": st.column_config.CheckboxColumn(width="small")})
     if st.button("Lưu thay đổi", icon=":material/save:", type="primary"):
         keep = edited[~edited["Bỏ"]]
         notes = dict(zip(keep["Mã"], keep["Ghi chú"].fillna("")))
@@ -82,9 +84,9 @@ def render(stocks: pd.DataFrame, username: str, scores: pd.DataFrame, vol_day: p
         st.rerun()
 
     # ---- Chi tiết từng mã trong danh sách ----
-    st.divider()
     ui.section("Chi tiết mã đang theo dõi")
-    ticker = st.selectbox("Chọn mã", [i["ticker"] for i in items], key="wl_detail")
+    pick_col, _spacer = st.columns([1, 2.4])
+    ticker = pick_col.selectbox("Chọn mã", [i["ticker"] for i in items], key="wl_detail")
     note = next((i.get("note") for i in items if i["ticker"] == ticker), "")
     if note:
         st.caption(f"Ghi chú: {note}")

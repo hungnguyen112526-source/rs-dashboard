@@ -73,18 +73,20 @@ ui.set_chart_context(vnindex)   # chỉ báo dùng được biến vnindex ở m
 # ---- Sidebar: thương hiệu (trên), menu thu gọn theo nhóm, mốc dữ liệu & thẻ người dùng tích hợp nút Thoát ----
 with st.sidebar:
     ui.render_sidebar_brand()
-    st.html(f'<div class="side-status"><span class="side-dot"></span>'
-            f'<span>Dữ liệu đến <b>{html.escape(as_of)}</b> · {stocks["ticker"].nunique()} mã</span></div>')
     nav_slot = st.container(key="side_nav")     # menu mục lục: được vẽ ở cuối file (cần có `sections` trước)
 
+    # Chân thanh bên (ghim sát đáy): mốc dữ liệu + thẻ người dùng kèm nút Đăng xuất
     _disp = str(user.get("fullname") or user["username"])
-    with st.container(key="side_user"):
-        u_col, out_col = st.columns([4.2, 1], vertical_alignment="center", gap="xxsmall")
-        u_col.html(f'<div class="side-id"><div class="side-av">{html.escape(_disp[:1].upper())}</div>'
-                   f'<div><div class="side-name">{html.escape(_disp)}</div>'
-                   f'<span class="side-role">{"Quản trị" if is_admin else "Thành viên"}</span></div></div>')
-        if out_col.button("", icon=":material/logout:", help="Đăng xuất", type="tertiary", key="logout_btn"):
-            auth.logout()
+    with st.container(key="side_foot"):
+        st.html(f'<div class="side-status"><span class="side-dot"></span>'
+                f'<span>Dữ liệu đến <b>{html.escape(as_of)}</b> · {stocks["ticker"].nunique()} mã</span></div>')
+        with st.container(key="side_user"):
+            u_col, out_col = st.columns([4.2, 1], vertical_alignment="center", gap="xxsmall")
+            u_col.html(f'<div class="side-id"><div class="side-av">{html.escape(_disp[:1].upper())}</div>'
+                       f'<div><div class="side-name">{html.escape(_disp)}</div>'
+                       f'<span class="side-role">{"Quản trị" if is_admin else "Thành viên"}</span></div></div>')
+            if out_col.button("", icon=":material/logout:", help="Đăng xuất", type="tertiary", key="logout_btn"):
+                auth.logout()
 
 
 @st.cache_data(ttl=600)
@@ -457,18 +459,29 @@ sections = {
 if is_admin:
     sections["Quản trị"] = [st.Page(page_admin, title="Quản trị hệ thống", icon=":material/shield_person:", url_path="admin")]
 PAGE_BY_PATH = {p.url_path: p for group in sections.values() for p in group}
+SECTION_ICONS = {
+    "Phân tích kỹ thuật": ":material/candlestick_chart:",
+    "Phân tích vĩ mô": ":material/public:",
+    "Tin tức & BCTC": ":material/newspaper:",
+    "Cá nhân & thực hành": ":material/bookmarks:",
+}
 
 
 def render_nav(groups: dict, container, current) -> None:
     """Menu mục lục tự vẽ (st.navigation chỉ dùng để định tuyến, position="hidden").
-    Mỗi nhóm có tiêu đề nhỏ viết hoa, các trang con luôn hiển thị (không cần bấm mở)."""
+    Mục nhiều trang: khối bấm để thu gọn/mở ra, tự mở mục đang xem. Mục chỉ có 1 trang: bấm thẳng, không lặp tên."""
+    cur = getattr(current, "url_path", None)
     with container:
         for name, group in groups.items():
-            if name:
-                st.html(f'<div class="nav-group">{html.escape(name)}</div>')
-            for pg in group:
-                with st.container(key=f"nav_item_{pg.url_path}"):
-                    st.page_link(pg, label=pg.title, icon=pg.icon, width="stretch")
+            if name and len(group) > 1:
+                label = f"{SECTION_ICONS.get(name, '')} {name}".strip()
+                with st.expander(label, expanded=any(pg.url_path == cur for pg in group)):
+                    for pg in group:
+                        st.page_link(pg, label=pg.title, icon=pg.icon, width="stretch")
+            else:
+                for pg in group:
+                    with st.container(key=f"nav_top_{pg.url_path}"):
+                        st.page_link(pg, label=pg.title, icon=pg.icon, width="stretch")
 
 
 current_page = st.navigation(sections, position="hidden")
