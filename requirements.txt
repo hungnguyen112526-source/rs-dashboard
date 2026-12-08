@@ -6,3 +6,5 @@ fredapi
 wbgapi
 yfinance
 feedparser
+# Không chính thức; repo rongardF/tvdatafeed đã không còn truy cập được (git đòi username -> pip lỗi). Dùng baselsm, ghim theo commit.
+tvdatafeed @ git+https://github.com/baselsm/tvdatafeed.git@cfc26940b273641116effa1b7c12982191b5a941
