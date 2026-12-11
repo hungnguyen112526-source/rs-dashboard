@@ -1241,6 +1241,7 @@ D.panes.forEach((p, pi) => p.series.forEach(s => {
     if (s.style === "dashed") o.lineStyle = 2; else if (s.style === "dotted") o.lineStyle = 1;
     else if (s.style === "dots") { o.lineVisible = false; o.pointMarkersVisible = true; o.pointMarkersRadius = 2; } }
   const ser = chart.addSeries(T, o, pi); ser.setData(s.data);
+  if (s.type === "area") { try { ser.priceScale().applyOptions({ scaleMargins: { top: 0.12, bottom: 0 } }); } catch (e) {} }   // vùng tô kết thúc đúng ở mức 0, không kéo xuống dải trống bên dưới
   (s.levels || []).forEach(v => ser.createPriceLine({ price: v, color: "rgba(128,128,128,.7)", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "" }));
   s.m = {}; s.data.forEach(x => s.m[x.time] = x); H.push([s, ser]);
 }));
