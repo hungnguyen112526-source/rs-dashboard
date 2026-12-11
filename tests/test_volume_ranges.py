@@ -30,7 +30,7 @@ def test_plugin_registered_without_errors():
     assert "volume_ranges" in I.REGISTRY
     assert not I.LOAD_ERRORS, I.LOAD_ERRORS
     d = I.REGISTRY["volume_ranges"]
-    assert d.category == "Khối lượng" and d.placement == "pane"
+    assert d.category == "Khối lượng" and d.placement == "volume"
 
 
 def test_sma_thresholds_and_colors_at_boundaries():
@@ -65,7 +65,7 @@ def test_compute_outputs_expected_lines_and_kinds():
     rng = np.random.default_rng(3)
     df = _df(rng.integers(1_000, 9_000, 120))
     out = I.compute(I.make_plugin_spec("volume_ranges", {}), df, None)
-    assert out.label == "Volume Ranges (30)" and out.placement == "pane"
+    assert out.label == "Volume Ranges (30)" and out.placement == "volume"
     names = [l.name for l in out.lines]
     assert names[:2] == ["Ngưỡng cực đại", "Ngưỡng cao"]        # vùng tô vẽ trước để nằm dưới cột
     kinds = {l.name: l.kind for l in out.lines}

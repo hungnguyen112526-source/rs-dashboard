@@ -84,3 +84,8 @@ Ba tuỳ chọn mới của `@indicator`, mỗi tuỳ chọn là tên các đư�
 - `labels=("Ngưỡng cao", ...)`: hiện **nhãn giá trị cuối** có màu ở trục giá bên phải. Với cột đơn sắc chỉ nhóm chứa nến cuối cùng mới hiện nhãn.
 
 Ví dụ hoàn chỉnh: `volume_ranges.py` (Volume Ranges: cột khối lượng đổi màu theo bội số của trung bình khối lượng).
+
+### Vị trí `placement="volume"`
+Ngoài `overlay` (chồng lên giá) và `pane` (khung riêng bên dưới), `placement="volume"` vẽ chỉ báo **thẳng vào khung khối lượng** của biểu đồ:
+khi đang bật, nó **thay** cột KL + TB5 + TB20 mặc định (tắt chỉ báo bằng biểu tượng con mắt để trở lại khung mặc định). Dùng cho chỉ báo
+mà bản thân nó là cách hiển thị khối lượng, như `volume_ranges.py`, để không phải có hai khung khối lượng chồng nhau.

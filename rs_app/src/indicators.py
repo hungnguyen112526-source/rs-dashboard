@@ -92,7 +92,7 @@ class IndicatorDef:
     fn: Callable
     desc: str = ""
     category: str = "Khác"
-    placement: str = "pane"                  # "overlay" (chồng lên giá) | "pane" (khung riêng)
+    placement: str = "pane"                  # "overlay" (chồng lên giá) | "pane" (khung riêng) | "volume" (vẽ thẳng vào khung khối lượng, thay cột KL mặc định)
     params: dict[str, Param] = field(default_factory=dict)
     colors: list[str] = field(default_factory=list)
     hist: tuple = ()                         # tên cột vẽ dạng cột (histogram)
@@ -126,8 +126,8 @@ def indicator(id: str, name: str, *, desc: str = "", category: str = "Khác", pl
             raise ValueError(f"id plugin không hợp lệ: {id!r} (chỉ a-z, 0-9, _; tối đa 32 ký tự)")
         if id in REGISTRY:
             raise ValueError(f"id plugin bị trùng: {id}")
-        if placement not in ("overlay", "pane"):
-            raise ValueError("placement phải là 'overlay' hoặc 'pane'")
+        if placement not in ("overlay", "pane", "volume"):
+            raise ValueError("placement phải là 'overlay', 'pane' hoặc 'volume'")
         ps = {k: v if isinstance(v, Param) else Param(*v) for k, v in (params or {}).items()}
         REGISTRY[id] = IndicatorDef(id, name, fn, desc, category if category in CATEGORIES else "Khác", placement,
                                     ps, [c for c in (colors or []) if _COLOR_RE.match(c)], tuple(hist), tuple(levels),

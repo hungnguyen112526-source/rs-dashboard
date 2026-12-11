@@ -1867,7 +1867,7 @@ def price_chart(ohlcv: pd.DataFrame, title: str, height: int = 560, key: str | N
     d = _tv_clean(ohlcv, ["open", "high", "low", "close"])
     vol = d["volume"].fillna(0)
     overlays, extra, fills, shapes = [], [], [], {"segments": [], "boxes": [], "labels": []}
-    extra_h = 0
+    extra_h, vol_inds = 0, []
     if indicators:
         try:
             from . import indicator_ui
@@ -1881,16 +1881,22 @@ def price_chart(ohlcv: pd.DataFrame, title: str, height: int = 560, key: str | N
                     fills += _indicator_fills(out, uid)
                     for kind in shapes:
                         shapes[kind] += (out.shapes or {}).get(kind, [])
+                elif out.placement == "volume" and out.lines:
+                    vol_inds += _indicator_series(out, d.index, uid)      # vẽ thẳng vào khung khối lượng (thay cột KL, TB5, TB20 mặc định)
                 elif out.lines:
                     tall = any(l.kind in ("area", "hist_c") for l in out.lines)      # chỉ báo khối lượng nhiều lớp cần khung cao hơn
                     extra.append({"weight": 1.5 if tall else 1, "series": _indicator_series(out, d.index, uid)})
                     extra_h += 190 if tall else 130
         except Exception as e:  # noqa: BLE001 — chỉ báo hỏng không được làm mất biểu đồ giá
             st.caption(f":red[:material/warning: Không dựng được chỉ báo ({type(e).__name__})]")
-            overlays, extra, fills, shapes, extra_h = [], [], [], {"segments": [], "boxes": [], "labels": []}, 0
+            overlays, extra, fills, shapes, extra_h, vol_inds = [], [], [], {"segments": [], "boxes": [], "labels": []}, 0, []
+    # Khung khối lượng: mặc định là cột KL + TB5 + TB20; nếu có chỉ báo đặt vào khung này thì nó thay thế (như Volume Ranges trên TradingView)
+    vol_series = vol_inds or [tv_hist(vol, "KL", up=d["close"] >= d["open"]),
+                              tv_line(vol.rolling(5).mean(), "#f59e0b", "TB5", 1, dec=0),
+                              tv_line(vol.rolling(20).mean(), "#4C86E8", "TB20", 1, dec=0)]
+    if vol_inds:
+        extra_h += 70
     tv_chart(title, [
         {"weight": 3, "series": [tv_candles(d)] + overlays},
-        {"weight": 1, "series": [tv_hist(vol, "KL", up=d["close"] >= d["open"]),
-                                 tv_line(vol.rolling(5).mean(), "#f59e0b", "TB5", 1, dec=0),
-                                 tv_line(vol.rolling(20).mean(), "#4C86E8", "TB20", 1, dec=0)]},
+        {"weight": 1.5 if vol_inds else 1, "series": vol_series},
     ] + extra, height + extra_h, extras={"fills": fills, "shapes": shapes})

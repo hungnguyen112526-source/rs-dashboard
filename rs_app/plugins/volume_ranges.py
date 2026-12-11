@@ -10,7 +10,8 @@ Gọi V là khối lượng, MA là trung bình khối lượng n phiên (mặc 
     1,5×MA <= V < 3,0×MA -> cam       (cao)
     V >= 3,0×MA          -> xanh dương (cực đại / đột biến)
 
-Ngưỡng 1,0×MA chỉ là đường tham chiếu, không tham gia tô màu. Hai vùng tô nền: từ đáy lên ngưỡng 1,5× (nâu/cam)
+Ngưỡng 1,0×MA chỉ là đường tham chiếu, không tham gia tô màu. Chỉ báo vẽ thẳng vào khung khối lượng của biểu đồ và thay cột KL/TB5/TB20 mặc định khi đang bật (tắt bằng biểu tượng
+con mắt để trở lại khung mặc định). Hai vùng tô nền: từ đáy lên ngưỡng 1,5× (nâu/cam)
 và lên ngưỡng 3,0× (xanh navy), đúng như chỉ báo gốc trên TradingView. Các phiên đầu chưa đủ n nến để tính MA
 được vẽ bằng cột xám.
 """
@@ -61,7 +62,7 @@ def classify(v: pd.Series, ma: pd.Series, low: float, high: float, ext: float) -
 
 
 @indicator(
-    "volume_ranges", "Volume Ranges", category="Khối lượng", placement="pane",
+    "volume_ranges", "Volume Ranges", category="Khối lượng", placement="volume",
     desc="Cột khối lượng đổi màu theo mức so với trung bình: đỏ (rất thấp) · xanh lá (trung bình) · cam (cao) · xanh dương "
          "(đột biến), kèm bốn đường ngưỡng và hai vùng tô nền.",
     params={

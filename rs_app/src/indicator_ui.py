@@ -355,7 +355,7 @@ def render_admin_plugins() -> None:
             return
         off = I.get_disabled_plugins()
         rows = [{"Bật": d.id not in off, "Tên": d.name, "Mã": d.id, "Danh mục": d.category,
-                 "Vị trí": "Chồng lên giá" if d.placement == "overlay" else "Khung riêng", "File": d.source} for d in I.REGISTRY.values()]
+                 "Vị trí": {"overlay": "Chồng lên giá", "volume": "Khung khối lượng"}.get(d.placement, "Khung riêng"), "File": d.source} for d in I.REGISTRY.values()]
         edited = st.data_editor(pd.DataFrame(rows), hide_index=True, width="stretch", key="admin_plugins_tbl",
                                 disabled=["Tên", "Mã", "Danh mục", "Vị trí", "File"])
         new_off = set(edited.loc[~edited["Bật"], "Mã"])
