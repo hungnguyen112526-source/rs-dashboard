@@ -367,7 +367,7 @@ def _confirm(username: str, n_trades: int, tk: str, side: str, qty: int, price: 
 # ----------------------------------------------------------------------------- Danh mục
 def _donut(labels: list, values: list, title: str) -> go.Figure:
     fig = go.Figure(go.Pie(labels=labels, values=values, hole=0.62, sort=False, textinfo="label+percent",
-                           marker=dict(colors=ui.CHART_PALETTE, line=dict(width=1.5, color="rgba(0,0,0,0)"))))
+                           marker=dict(colors=ui.chart_palette(), line=dict(width=1.5, color="rgba(0,0,0,0)"))))
     return ui.plotly_layout(fig, height=280, margin=dict(l=10, r=10, t=36, b=10), title=dict(text=title, x=0.02), showlegend=False)
 
 
@@ -442,11 +442,11 @@ def _render_perf(start_cash, trades, stocks, vnindex, sessions, summ) -> None:
     with st.container(border=True, key="card_pt_perf"):
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=curve.index, y=curve.values, name="Tài khoản", mode="lines",
-                                 line=dict(width=2.2, color=ui.CHART_PALETTE[0])))
+                                 line=dict(width=2.2, color=ui.chart_palette()[0])))
         vn_ret = None
         if vn.notna().any() and vn.iloc[0]:
             fig.add_trace(go.Scatter(x=vn.index, y=vn / vn.iloc[0] * start_cash, name="VNINDEX (quy đổi cùng vốn)",
-                                     mode="lines", line=dict(width=1.6, dash="dot", color=ui.CHART_PALETTE[2])))
+                                     mode="lines", line=dict(width=1.6, dash="dot", color=ui.chart_palette()[2])))
             vn_ret = (vn.iloc[-1] / vn.iloc[0] - 1) * 100
         ui.plotly_layout(fig, height=340, margin=dict(l=10, r=10, t=20, b=10), legend=dict(orientation="h", y=1.1),
                          yaxis=dict(tickformat=",.0f"), hovermode="x unified")

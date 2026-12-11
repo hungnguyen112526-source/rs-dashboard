@@ -502,5 +502,6 @@ def _with_status(gen: Iterator[str], status) -> Iterator[str]:
 def render(data: AIData, username: str, page: str = "") -> None:
     """Gọi 1 lần ở app.py sau khi đăng nhập. Chỉ hiện bong bóng 💬; bấm để mở khung chat."""
     dark = getattr(getattr(st.context, "theme", None), "type", "light") == "dark"
-    st.html(CSS + f"<style>:root {{ --ai-bg: {'#121C2E' if dark else '#FFFFFF'}; }}</style>")
+    from src import ui as _ui            # nền khung chat theo bề mặt thẻ của theme đang chọn
+    st.html(CSS + f"<style>:root {{ --ai-bg: {_ui.tokens('dark' if dark else 'light')['card']}; }}</style>")
     _widget(data, username, page)

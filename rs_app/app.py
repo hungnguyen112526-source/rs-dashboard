@@ -44,6 +44,7 @@ if not st.session_state.get("authenticated"):
 
 user = st.session_state["user"]
 is_admin = user.get("role") == "admin"
+ui.apply_theme(user["username"])   # bộ màu đã lưu của người dùng (src/themes.py)
 
 # ---- Dữ liệu ----
 def _find_data() -> Path | None:
@@ -78,6 +79,7 @@ with st.sidebar:
     # Chân thanh bên (ghim sát đáy): mốc dữ liệu + thẻ người dùng kèm nút Đăng xuất
     _disp = str(user.get("fullname") or user["username"])
     with st.container(key="side_foot"):
+        ui.render_theme_picker(user["username"])
         st.html(f'<div class="side-status"><span class="side-dot"></span>'
                 f'<span>Dữ liệu đến <b>{html.escape(as_of)}</b> · {stocks["ticker"].nunique()} mã</span></div>')
         with st.container(key="side_user"):

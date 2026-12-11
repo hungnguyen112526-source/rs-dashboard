@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from src import auth
+from src import auth, themes
 
 CSS = """
 <style>
@@ -67,7 +67,7 @@ h3 { font-size: 1.12rem !important; }
 }
 [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] {
   background: linear-gradient(135deg, var(--fs-primary), color-mix(in srgb, var(--fs-primary) 82%, var(--fs-accent))) !important;
-  color: #fff !important; border: 0 !important;
+  color: var(--fs-on-primary) !important; border: 0 !important;
   box-shadow: 0 6px 16px -6px var(--fs-btn-shadow);
 }
 [data-testid="stBaseButton-primary"]:hover:not(:disabled), [data-testid="stBaseButton-primaryFormSubmit"]:hover:not(:disabled) {
@@ -94,7 +94,7 @@ h3 { font-size: 1.12rem !important; }
 [data-testid="stButtonGroup"] button[data-variant="segmented_control"][aria-checked="true"],
 [data-testid="stButtonGroup"] button[data-variant="pills"][data-selected="true"],
 [data-testid="stButtonGroup"] button[data-variant="pills"][aria-checked="true"] {
-  background: var(--fs-primary) !important; color: #fff !important;
+  background: var(--fs-primary) !important; color: var(--fs-on-primary) !important;
   box-shadow: 0 2px 8px -2px var(--fs-btn-shadow) !important;
 }
 [data-testid="stButtonGroup"] button p { color: inherit !important; font-size: .84rem !important; font-weight: 600 !important; }
@@ -181,7 +181,7 @@ h3 { font-size: 1.12rem !important; }
   background: var(--fs-subtle);
 }
 .side-id { display: flex; align-items: center; gap: .6rem; }
-.side-av { flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 9px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: .9rem;
+.side-av { flex: 0 0 auto; width: 2.1rem; height: 2.1rem; border-radius: 9px; display: grid; place-items: center; color: var(--fs-on-primary); font-weight: 700; font-size: .9rem;
   background: linear-gradient(135deg, var(--fs-primary), var(--fs-accent)); }
 .side-name { font-weight: 700; font-size: .86rem; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; color: var(--fs-text); }
 .side-role { display: inline-block; margin-top: .12rem; padding: .04rem .45rem; border-radius: 6px; font-size: .68rem; font-weight: 600;
@@ -563,55 +563,154 @@ a:focus-visible, button:focus-visible, [role="tab"]:focus-visible, [role="button
   .home-kpi-value { font-size: 1.35rem; } .home-kpi { min-height: 4.4rem; }
   [class*="st-key-card"] { border-radius: 12px !important; padding: .85rem .95rem !important; }
 }
+
+/* ===== BỘ GIAO DIỆN MÀU MẮT (src/themes.py) =====
+   Nền trang & thanh bên lấy từ token (đặt ở lớp con của stApp, để JS dò sáng/tối vẫn đo đúng nền gốc của Streamlit). */
+[data-testid="stAppViewContainer"] {
+  background-color: var(--fs-bg);
+  background-image:
+    radial-gradient(900px 480px at 100% -8%, color-mix(in srgb, var(--fs-primary) 9%, transparent), transparent 70%),
+    radial-gradient(760px 420px at -6% 105%, color-mix(in srgb, var(--fs-accent) 8%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+[data-testid="stSidebar"] { background-color: var(--fs-sidebar); }
+/* Ô nhập/ô chọn theo bề mặt của theme */
+[data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="textarea"], [data-baseweb="select"] > div {
+  background-color: var(--fs-subtle) !important; border-color: var(--fs-line-strong) !important;
+}
+[data-baseweb="input"] input, [data-baseweb="textarea"] textarea, [data-baseweb="select"] div { color: var(--fs-text); }
+/* Màu nhấn cho widget gốc của Streamlit (vốn lấy primaryColor cố định trong config.toml) */
+[data-baseweb="tab-highlight"] { background-color: var(--fs-primary) !important; }
+[data-baseweb="tab"][aria-selected="true"] p { color: var(--fs-primary) !important; }
+[data-testid="stSlider"] [role="slider"] { background-color: var(--fs-primary) !important; box-shadow: 0 0 0 3px var(--fs-tint) !important; }
+[data-testid="stSlider"] [data-testid="stSliderThumbValue"] { color: var(--fs-primary) !important; }
+[data-testid="stCheckbox"] input:checked + div, [data-testid="stCheckbox"] label[data-baseweb="checkbox"] > span[class] { accent-color: var(--fs-primary); }
+[data-testid="stCheckbox"] label[data-baseweb="checkbox"] input:checked ~ div:first-of-type,
+[data-testid="stToggle"] label[data-baseweb="checkbox"] input:checked + div { background-color: var(--fs-primary) !important; border-color: var(--fs-primary) !important; }
+[data-testid="stRadio"] input:checked + div { background-color: var(--fs-primary) !important; border-color: var(--fs-primary) !important; }
+[data-testid="stProgress"] [role="progressbar"] > div > div { background-color: var(--fs-primary) !important; }
+a, [data-testid="stMarkdownContainer"] a { color: var(--fs-primary); }
+
+/* Họa tiết: dải trang trí bên phải đầu trang và đầu thanh bên, mờ dần về phía chữ.
+   Cường độ: --fs-pattern-opacity (Tắt / Nhẹ / Rõ). Không đặt sau bảng số liệu hay biểu đồ. */
+.pg-head, .side-brand { position: relative; isolation: isolate; }
+.pg-head::before, .side-brand::before {
+  content: ""; position: absolute; z-index: -1; inset: -.4rem -.2rem .35rem 35%; border-radius: 14px; pointer-events: none;
+  background: var(--fs-pattern, none); opacity: var(--fs-pattern-opacity, 0);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%); mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+.side-brand::before { inset: -.5rem -.4rem .3rem 30%; }
+.pg-head::after {
+  content: ""; position: absolute; right: 1.1rem; top: 50%; width: 2.6rem; height: 2.6rem; margin-top: -1.6rem; border-radius: 50%;
+  background: var(--fs-iris, none); opacity: var(--fs-iris-opacity, 0); pointer-events: none;
+  box-shadow: 0 0 0 3px var(--fs-card), 0 6px 16px rgba(0,0,0,.35);
+}
+@media (max-width: 640px) { .pg-head::after { display: none; } .pg-head::before { left: 50%; } }
+
+/* Thẻ xem trước trong bộ chọn giao diện */
+.eye-prev { border: 1px solid var(--fs-line); border-radius: 12px; overflow: hidden; background: var(--fs-card); }
+.eye-prev-band { height: 74px; display: grid; place-items: center; }
+.eye-prev-iris { width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 0 0 3px var(--fs-card), 0 6px 16px rgba(0,0,0,.35); }
+.eye-prev-body { padding: .55rem .7rem .65rem; }
+.eye-prev-name { font-weight: 700; font-size: .9rem; color: var(--fs-text); }
+.eye-prev-mood { font-size: .74rem; color: var(--fs-muted); margin-top: .1rem; }
+.eye-prev-sw { display: flex; gap: 4px; margin-top: .5rem; }
+.eye-prev-sw span { flex: 1; height: 14px; border-radius: 4px; border: 1px solid var(--fs-line); }
 </style>
 """
 
 
 # Bảng màu phân lớp FinSight (hỗ trợ đồng thời Light Mode và Dark Mode sắc nét):
-_TOKENS = {
-    "light": dict(
-        bg="#F4F6F9", sidebar="#FFFFFF", card="#FFFFFF", subtle="#F8FAFC",
-        primary="#14305A", accent="#0D9468",
-        tint="rgba(20,48,90,.065)", accent_tint="rgba(13,148,104,.10)",
-        ring="rgba(20,48,90,.32)", btn_shadow="rgba(20,48,90,.28)",
-        card_shadow="0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,30,54,.07)",
-        line="rgba(15,30,54,.085)", line_strong="rgba(15,30,54,.15)",
-        text="#0F1E36", muted="#5A6B85", up="#15803D", dn="#DC2626",
-    ),
-    "dark": dict(
-        bg="#0B111E", sidebar="#0E1525", card="#121C2E", subtle="#172339",
-        primary="#3B82F6", accent="#10B981",
-        tint="rgba(59,130,246,.13)", accent_tint="rgba(16,185,129,.14)",
-        ring="rgba(59,130,246,.55)", btn_shadow="rgba(59,130,246,.35)",
-        card_shadow="0 1px 2px rgba(0,0,0,.3), 0 12px 28px -14px rgba(0,0,0,.45)",
-        line="rgba(148,163,184,.13)", line_strong="rgba(148,163,184,.22)",
-        text="#E6ECF5", muted="#8E9DB5", up="#22C55E", dn="#EF4444",
-    ),
-}
+# Token màu nằm trong src/themes.py: theme gốc FinSight (Navy + Emerald) + 16 theme màu mắt, mỗi theme có bản Sáng và Tối.
+_TOKENS = {m: themes.tokens(themes.DEFAULT, m) for m in ("light", "dark")}   # giữ tên cũ cho mã khác còn dùng
 
-# Bảng màu biểu đồ tài chính hài hòa (dùng chung cho Plotly và Lightweight Charts nhiều chuỗi)
-CHART_PALETTE = [
-    "#2563EB", "#0D9488", "#D97706", "#7C3AED", "#E11D48",
-    "#0891B2", "#65A30D", "#EA580C", "#4F46E5", "#DB2777",
-]
+# Bảng màu biểu đồ hài hòa (dùng chung cho Plotly và Lightweight Charts nhiều chuỗi); theme màu mắt đẩy màu chính lên đầu.
+CHART_PALETTE = list(themes.BASE_PALETTE)
+
+THEME_KEY = "fs_eye_theme"          # session_state: id theme đang dùng
+PATTERN_KEY = "fs_eye_pattern"      # session_state: cường độ họa tiết (Tắt / Nhẹ / Rõ)
 
 
 def is_dark() -> bool:
     return getattr(st.context.theme, "type", None) == "dark"
 
 
-def _token_block(name: str) -> str:
-    t = _TOKENS[name]
-    return ";".join(f"--fs-{k.replace('_', '-')}:{v}" for k, v in t.items()) + f";--fs-shadow:{t['btn_shadow']}"
+def current_theme() -> str:
+    return themes.valid(st.session_state.get(THEME_KEY, themes.DEFAULT))
 
 
-def _tokens_css() -> str:
+def tokens(mode: str | None = None) -> dict:
+    """Token của theme đang chọn, theo chế độ sáng/tối hiện tại (hoặc chế độ chỉ định)."""
+    return themes.tokens(current_theme(), mode or ("dark" if is_dark() else "light"))
+
+
+def chart_palette() -> list[str]:
+    return themes.chart_palette(current_theme(), "dark" if is_dark() else "light")
+
+
+def _token_block(name: str, theme_id: str | None = None) -> str:
+    theme_id = theme_id or current_theme()
+    t = themes.tokens(theme_id, name)
+    css = ";".join(f"--fs-{k.replace('_', '-')}:{v}" for k, v in t.items()) + f";--fs-shadow:{t['btn_shadow']}"
+    level = themes.PATTERN_LEVELS.get(st.session_state.get(PATTERN_KEY, themes.DEFAULT_PATTERN), .5)
+    if st.session_state.get("temple_night"):        # nền Temple Night đã đủ trang trí -> tắt họa tiết
+        level = 0
+    if theme_id != themes.DEFAULT:
+        css += (f";--fs-pattern:{themes.pattern_css(theme_id, name)};--fs-pattern-opacity:{level}"
+                f";--fs-iris:{themes.iris_css(theme_id, name)};--fs-iris-opacity:{1 if level else 0}")
+    else:
+        css += ";--fs-pattern:none;--fs-pattern-opacity:0;--fs-iris:none;--fs-iris-opacity:0"
+    return css
+
+
+def _tokens_css(theme_id: str | None = None) -> str:
     """Token mặc định theo theme máy chủ đoán được, nhưng thuộc tính data-fs-theme (do JS đặt theo màu nền thật của app) ghi đè ngay,
     nên đổi sáng/tối trong menu Settings đổi màu tức thì, không cần chạy lại app."""
     guess = "dark" if is_dark() else "light"
-    return (f"<style>:root{{{_token_block(guess)}}}"
-            f":root[data-fs-theme=\"light\"]{{{_token_block('light')};color-scheme:light}}"
-            f":root[data-fs-theme=\"dark\"]{{{_token_block('dark')};color-scheme:dark}}</style>")
+    return (f"<style>:root{{{_token_block(guess, theme_id)}}}"
+            f":root[data-fs-theme=\"light\"]{{{_token_block('light', theme_id)};color-scheme:light}}"
+            f":root[data-fs-theme=\"dark\"]{{{_token_block('dark', theme_id)};color-scheme:dark}}</style>")
+
+
+def apply_theme(username: str) -> None:
+    """Gọi sau khi đăng nhập: nạp theme đã lưu của người dùng (lần đầu trong phiên) và chèn token đè lên token mặc định."""
+    if THEME_KEY not in st.session_state:
+        st.session_state[THEME_KEY] = themes.valid(auth.get_pref(username, "eye_theme", themes.DEFAULT))
+    if PATTERN_KEY not in st.session_state:
+        lv = auth.get_pref(username, "eye_pattern", themes.DEFAULT_PATTERN)
+        st.session_state[PATTERN_KEY] = lv if lv in themes.PATTERN_LEVELS else themes.DEFAULT_PATTERN
+    if current_theme() != themes.DEFAULT:
+        st.markdown(_tokens_css(), unsafe_allow_html=True)
+
+
+def _theme_preview(theme_id: str) -> str:
+    mode = "dark" if is_dark() else "light"
+    t = themes.tokens(theme_id, mode)
+    i = themes.info(theme_id)
+    band = themes.pattern_css(theme_id, mode)
+    band = band if band != "none" else f"linear-gradient(135deg, {t['primary']}, {t['accent']})"
+    sw = "".join(f'<span style="background:{t[k]}" title="{k}"></span>' for k in ("bg", "card", "text", "primary", "accent"))
+    sub = f"{i['en']}{' · ' + i['pct'] if i['pct'] else ''} — {i['mood']}"
+    return (f'<div class="eye-prev"><div class="eye-prev-band" style="background:{band}">'
+            f'<div class="eye-prev-iris" style="background:{themes.iris_css(theme_id, mode)}"></div></div>'
+            f'<div class="eye-prev-body"><div class="eye-prev-name">{_html.escape(i["name"])}</div>'
+            f'<div class="eye-prev-mood">{_html.escape(sub)}</div><div class="eye-prev-sw">{sw}</div></div></div>')
+
+
+def render_theme_picker(username: str) -> None:
+    """Nút 'Giao diện' ở thanh bên: chọn 1 trong 17 theme + cường độ họa tiết; lưu theo tài khoản."""
+    def _save_theme():
+        auth.set_pref(username, "eye_theme", st.session_state[THEME_KEY])
+
+    def _save_pattern():
+        auth.set_pref(username, "eye_pattern", st.session_state[PATTERN_KEY])
+
+    with st.popover("Giao diện", icon=":material/palette:", width="stretch"):
+        st.selectbox("Bộ màu", themes.theme_ids(), format_func=themes.label, key=THEME_KEY, on_change=_save_theme)
+        st.html(_theme_preview(current_theme()))
+        if current_theme() != themes.DEFAULT:
+            st.segmented_control("Họa tiết", list(themes.PATTERN_LEVELS), key=PATTERN_KEY, on_change=_save_pattern)
+        st.caption("Sáng/Tối đổi ở menu ⋮ → Settings → Theme. Mỗi bộ màu có cả hai bản.")
 
 
 _THEME_JS = """
@@ -961,16 +1060,14 @@ def dist_bar(parts) -> str:
 
 def chart_colors() -> dict:
     """Màu biểu đồ lấy từ cùng bảng token với giao diện (dùng chung cho Plotly và các biểu đồ khác)."""
-    t = _TOKENS["dark" if is_dark() else "light"]
+    t = tokens()
     dark = is_dark()
     return dict(
-        fg=t["muted"] if not dark else "#B6C2D6", text=t["text"], up=t["up"], dn=t["dn"],
+        fg=t["chart_fg"], text=t["text"], up=t["up"], dn=t["dn"],
         up_fill="rgba(34,197,94,.42)" if dark else "rgba(21,128,61,.38)",
         dn_fill="rgba(239,68,68,.42)" if dark else "rgba(220,38,38,.36)",
         accent=t["accent"], primary=t["primary"], card=t["card"],
-        grid="rgba(148,163,184,.12)" if dark else "rgba(15,30,54,.075)",
-        axis="rgba(148,163,184,.28)" if dark else "rgba(15,30,54,.16)",
-        tip_bg="#0B1424" if dark else "#FFFFFF", tip_line="rgba(148,163,184,.28)" if dark else "rgba(15,30,54,.14)",
+        grid=t["grid"], axis=t["axis"], tip_bg=t["tip_bg"], tip_line=t["tip_line"],
         ma5="#F59E0B", ma20="#60A5FA" if dark else "#2F6FD0",
     )
 
@@ -997,7 +1094,7 @@ def plotly_layout(fig: go.Figure, height: int = 340, weekend_gaps: bool = False,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family=font, size=12, color=c["fg"]),
-        colorway=CHART_PALETTE,
+        colorway=chart_palette(),
         margin=dict(l=10, r=10, t=24, b=10),
         hovermode="x unified",
         hoverlabel=dict(bgcolor=c["tip_bg"], font_size=12, font_family=font, font_color=c["text"], bordercolor=c["tip_line"]),
@@ -1215,7 +1312,7 @@ __LIB__
 const FS = !!window.__FS;                       // true: đây là bản phóng to (cửa sổ phủ toàn trang)
 const PRISTINE = FS ? "" : "<!doctype html>" + document.documentElement.outerHTML;   // bản gốc, chụp trước khi vẽ biểu đồ
 const D = __DATA__, FG = "__FG__", GRID = "__GRID__", L = LightweightCharts, UP = "#22c55e", DN = "#ef4444";
-const BG = D.dark ? "#111A2C" : "#ffffff";
+const BG = "__BG__";
 if (FS) document.body.classList.add("fs");
 document.getElementById("t").textContent = D.title;
 const chart = L.createChart(document.getElementById("c"), {
@@ -1809,10 +1906,10 @@ def tv_chart(title: str, panes: list, height: int = 560, extras: dict | None = N
         return
     left = any(s.get("scale") == "left" for p in panes for s in p["series"])
     dark = getattr(st.context.theme, "type", None) == "dark"
+    tok = tokens("dark" if dark else "light")
     html = (_TV_HTML.replace("__LIB__", _lwc_script())
             .replace("__DATA__", json.dumps({"title": title, "panes": panes, "left": left, "dark": dark, **(extras or {})}, ensure_ascii=False))
-            .replace("__BG__", "#121C2E" if dark else "#ffffff")
-            .replace("__FG__", "#AEBBD0" if dark else "#334155").replace("__GRID__", "rgba(148,163,184,.12)" if dark else "rgba(15,30,54,.085)"))
+            .replace("__BG__", tok["chart_bg"]).replace("__FG__", tok["chart_text"]).replace("__GRID__", tok["chart_line"]))
     if hasattr(st, "iframe"):          # components.v1.html đã bị Streamlit loại bỏ dần -> ưu tiên st.iframe
         st.iframe(html, height=height)
     else:

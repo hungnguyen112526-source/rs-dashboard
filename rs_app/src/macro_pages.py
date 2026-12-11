@@ -118,7 +118,7 @@ def _yield_curve_card(bonds: dict) -> None:
         for i, (country, d) in enumerate(rows.items()):
             xs = [t for _, t in C.BOND_TENORS if t in d]
             fig.add_trace(go.Scatter(x=xs, y=[d[t][0] for t in xs], mode="lines+markers", name=country,
-                                     line=dict(color=ui.CHART_PALETTE[i % len(ui.CHART_PALETTE)], width=2.2),
+                                     line=dict(color=ui.chart_palette()[i % len(ui.chart_palette())], width=2.2),
                                      marker=dict(size=7)))
         ui.plotly_layout(fig, height=340, weekend_gaps=False, margin=dict(l=10, r=10, t=10, b=10),
                          yaxis_title="%", hovermode="x unified", legend=dict(orientation="h", y=-0.2))

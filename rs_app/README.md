@@ -73,3 +73,13 @@ Mục **Phân tích vĩ mô** gồm 4 trang: **Vĩ mô** (Fed, lạm phát, kinh
 - Trái phiếu lấy từ TradingView (theo tuần); `US10Y` của FRED bị bỏ khỏi danh mục để tránh trùng với bản TradingView (hai nguồn lệch số).
 - Hàng hóa bổ sung (WTI, bạc, đồng, khí tự nhiên, cà phê, đường, gạo, đậu tương) lấy qua yfinance trong `fetch_macro.py`;
   cần chạy workflow `update_macro` một lần để có dữ liệu. Mã nào yfinance không trả dữ liệu sẽ bị bỏ qua và in cảnh báo.
+
+## Bộ giao diện màu mắt (17 theme)
+Ở thanh bên, nút **Giao diện** cho chọn theme gốc FinSight hoặc 1 trong 16 theme lấy cảm hứng từ màu mắt
+(Xanh lá, Xám, Tím violet, Hổ phách, Xanh vàng kim…), kèm cường độ **họa tiết** Tắt / Nhẹ / Rõ.
+- Lựa chọn lưu theo tài khoản (`auth.set_pref`: `eye_theme`, `eye_pattern`), đăng nhập lại vẫn giữ.
+- Mỗi theme có cả bản **Sáng** và **Tối**; sáng/tối vẫn đổi ở menu ⋮ → Settings → Theme.
+- Bảng màu nằm trong `src/themes.py`. Muốn thêm theme: thêm một dòng vào `_EYES`; độ tương phản được tự chỉnh,
+  và `tests/test_themes.py` kiểm tra tương phản chữ/nút (WCAG) cho mọi theme ở cả hai chế độ.
+- Màu tăng/giảm, màu trần/sàn/tham chiếu và màu mặc định của chỉ báo **không đổi theo theme** để không đọc nhầm tín hiệu giá.
+- Giới hạn: `st.dataframe` và menu thả xuống được Streamlit vẽ theo `config.toml`, nên chỉ đổi sáng/tối, không đổi sắc màu theme.
