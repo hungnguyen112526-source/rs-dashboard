@@ -265,7 +265,7 @@ def _line_style_rows(k: str, out: I.Output) -> dict:
         c0.markdown(f"<span style='font-size:13px'>{html.escape(ln.name)}</span>", unsafe_allow_html=True)
         color = c1.color_picker(ln.name, ln.color, key=f"{k}_lc{i}", label_visibility="collapsed")
         e = {"color": color}
-        if ln.kind != "hist":
+        if ln.kind not in ("hist", "hist_c"):
             e["width"] = c2.number_input("Độ dày", 0.5, 5.0, float(min(max(round(ln.width * 2) / 2, 0.5), 5.0)), 0.5,
                                          key=f"{k}_lw{i}", label_visibility="collapsed", help="Độ dày nét")
             labels = list(_STYLE_LABELS)

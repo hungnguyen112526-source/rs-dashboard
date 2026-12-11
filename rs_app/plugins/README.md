@@ -69,3 +69,18 @@ Cấu trúc giá: Smart Money Concepts (SMC), ZigZag.
 `plugins/smc.py` (SMC và ZigZag) chuyển thể từ script Pine "Smart Money Concepts" của **LuxAlgo**
 (© LuxAlgo, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)): phải ghi công tác giả, nêu rõ chỗ đã thay đổi, chia sẻ lại theo cùng giấy phép và **không dùng cho mục đích thương mại**.
 Nếu FinSight thu phí hoặc có mục đích thương mại, hãy tắt hai plugin `smc` và `zigzag` ở trang Quản trị hoặc xoá file này trước khi triển khai.
+
+
+---
+
+## Mở rộng (v3): cột đơn sắc, vùng tô dưới đường, nhãn giá trị cuối
+
+Ba tuỳ chọn mới của `@indicator`, mỗi tuỳ chọn là tên các đường (khoá của dict trả về) áp dụng cho:
+
+- `hist_solid=("KL cao", ...)`: vẽ đường đó dạng **cột đơn sắc** theo màu của đường (khác `hist` tô xanh/đỏ theo dấu). Giá trị NaN không vẽ cột,
+  nên có thể tách một chuỗi thành nhiều nhóm màu (mỗi nhóm một đường, chỉ có giá trị ở nến thuộc nhóm đó).
+- `areas=("Ngưỡng cực đại", ...)`: vẽ đường kèm **vùng tô từ đường xuống đáy khung** (màu tô = màu đường, độ trong suốt cố định).
+  Series tạo trước nằm dưới: khai báo vùng tô trước, rồi cột, rồi các đường mảnh.
+- `labels=("Ngưỡng cao", ...)`: hiện **nhãn giá trị cuối** có màu ở trục giá bên phải. Với cột đơn sắc chỉ nhóm chứa nến cuối cùng mới hiện nhãn.
+
+Ví dụ hoàn chỉnh: `volume_ranges.py` (Volume Ranges: cột khối lượng đổi màu theo bội số của trung bình khối lượng).

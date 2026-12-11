@@ -1229,12 +1229,14 @@ const chart = L.createChart(document.getElementById("c"), {
 });
 const H = [];
 D.panes.forEach((p, pi) => p.series.forEach(s => {
-  const o = { priceLineVisible: false, lastValueVisible: false, priceScaleId: s.scale || "right" };
+  const o = { priceLineVisible: false, lastValueVisible: !!s.label, priceScaleId: s.scale || "right" };
   let T;
   if (s.type === "candle") { T = L.CandlestickSeries; Object.assign(o, { upColor: UP, downColor: DN, borderUpColor: UP,
     borderDownColor: DN, wickUpColor: UP, wickDownColor: DN }); }
   else if (s.type === "hist") { T = L.HistogramSeries; Object.assign(o, { color: s.color || "#888",
     priceFormat: s.fmt === "vol" ? { type: "volume" } : { type: "price" } }); }
+  else if (s.type === "area") { T = L.AreaSeries; Object.assign(o, { lineColor: s.color, topColor: s.fill, bottomColor: s.fill,
+    lineWidth: s.width || 1, crosshairMarkerVisible: false, priceFormat: s.fmt === "vol" ? { type: "volume" } : { type: "price" } }); }
   else { T = L.LineSeries; Object.assign(o, { color: s.color, lineWidth: s.width || 1.5, crosshairMarkerVisible: false });
     if (s.style === "dashed") o.lineStyle = 2; else if (s.style === "dotted") o.lineStyle = 1;
     else if (s.style === "dots") { o.lineVisible = false; o.pointMarkersVisible = true; o.pointMarkersRadius = 2; } }
@@ -1764,16 +1766,37 @@ def tv_line(s: pd.Series, color: str, title: str = "", width: float = 1.5, scale
 
 
 def tv_hist(s: pd.Series, title: str = "", up: "pd.Series | None" = None, color: str = "rgba(128,128,128,.55)",
-            fmt: str = "vol", dec: int = 3) -> dict:
-    d = _tv_clean(s.fillna(0))
+            fmt: str = "vol", dec: int = 3, label: bool = False, gaps: bool = False) -> dict:
+    """gaps=True: chỗ NaN thành điểm trống (không vẽ cột, không hiện số 0 trên chú thích) — dùng cho cột nhiều màu."""
+    d = (_tv_clean(s.dropna(how="all")) if s.notna().any() else s.iloc[0:0]) if gaps else _tv_clean(s.fillna(0))
     flag = up.reindex(d.index) if up is not None else None
     data = []
     for i, (a, v) in enumerate(zip(d.index.strftime("%Y-%m-%d"), d)):
+        if gaps and pd.isna(v):
+            data.append({"time": a})
+            continue
         p = {"time": a, "value": float(v)}
         if flag is not None:
             p["color"] = "rgba(22,163,74,.45)" if bool(flag.iloc[i]) else "rgba(220,38,38,.45)"
         data.append(p)
-    return {"type": "hist", "data": data, "color": color, "title": title, "fmt": fmt, "dec": dec}
+    out = {"type": "hist", "data": data, "color": color, "title": title, "fmt": fmt, "dec": dec}
+    if label:
+        out["label"] = True
+    return out
+
+
+def tv_area(s: pd.Series, color: str, title: str = "", width: float = 1.0, alpha: float = 0.16, fmt: str = "vol",
+            label: bool = False, sid: str | None = None) -> dict:
+    """Đường kèm vùng tô từ đường xuống đáy khung (AreaSeries của lightweight-charts). Vẽ theo thứ tự tạo series: tạo trước thì nằm dưới."""
+    d = _tv_clean(s.dropna()) if s.notna().any() else s.iloc[0:0]
+    data = [{"time": a, "value": round(float(v), 4)} for a, v in zip(d.index.strftime("%Y-%m-%d"), d)]
+    out = {"type": "area", "data": data, "color": color, "fill": hex_to_rgba(color, alpha), "title": title,
+           "width": width, "fmt": fmt}
+    if label:
+        out["label"] = True
+    if sid:
+        out["sid"] = sid
+    return out
 
 
 def tv_chart(title: str, panes: list, height: int = 560, extras: dict | None = None) -> None:
@@ -1812,8 +1835,16 @@ def _indicator_series(out, base_ohlc_index, uid: str = "i") -> list:
         s = ln.series.reindex(base_ohlc_index) if len(ln.series) != len(base_ohlc_index) else ln.series
         if ln.kind == "hist":
             res.append(tv_hist(s, title, up=s >= 0, fmt="num", dec=3))
+        elif ln.kind == "hist_c":
+            # cột đơn sắc theo màu của đường; chỉ hiện nhãn giá trị trên chuỗi đang chứa nến cuối cùng
+            res.append(tv_hist(s, title, color=hex_to_rgba(ln.color, .85), fmt="vol", gaps=True,
+                               label=bool(ln.label and len(s) and pd.notna(s.iloc[-1]))))
+        elif ln.kind == "area":
+            res.append(tv_area(s, ln.color, title, ln.width, fmt="vol", label=ln.label, sid=f"{uid}_{i}"))
         else:
             res.append(tv_line(s, ln.color, title, ln.width, dec=3, gaps=True, levels=ln.levels, style=ln.style, sid=f"{uid}_{i}"))
+            if ln.label:
+                res[-1]["label"] = True
     return res
 
 
@@ -1835,6 +1866,7 @@ def price_chart(ohlcv: pd.DataFrame, title: str, height: int = 560, key: str | N
     d = _tv_clean(ohlcv, ["open", "high", "low", "close"])
     vol = d["volume"].fillna(0)
     overlays, extra, fills, shapes = [], [], [], {"segments": [], "boxes": [], "labels": []}
+    extra_h = 0
     if indicators:
         try:
             from . import indicator_ui
@@ -1849,13 +1881,15 @@ def price_chart(ohlcv: pd.DataFrame, title: str, height: int = 560, key: str | N
                     for kind in shapes:
                         shapes[kind] += (out.shapes or {}).get(kind, [])
                 elif out.lines:
-                    extra.append({"weight": 1, "series": _indicator_series(out, d.index, uid)})
+                    tall = any(l.kind in ("area", "hist_c") for l in out.lines)      # chỉ báo khối lượng nhiều lớp cần khung cao hơn
+                    extra.append({"weight": 1.5 if tall else 1, "series": _indicator_series(out, d.index, uid)})
+                    extra_h += 190 if tall else 130
         except Exception as e:  # noqa: BLE001 — chỉ báo hỏng không được làm mất biểu đồ giá
             st.caption(f":red[:material/warning: Không dựng được chỉ báo ({type(e).__name__})]")
-            overlays, extra, fills, shapes = [], [], [], {"segments": [], "boxes": [], "labels": []}
+            overlays, extra, fills, shapes, extra_h = [], [], [], {"segments": [], "boxes": [], "labels": []}, 0
     tv_chart(title, [
         {"weight": 3, "series": [tv_candles(d)] + overlays},
         {"weight": 1, "series": [tv_hist(vol, "KL", up=d["close"] >= d["open"]),
                                  tv_line(vol.rolling(5).mean(), "#f59e0b", "TB5", 1, dec=0),
                                  tv_line(vol.rolling(20).mean(), "#4C86E8", "TB20", 1, dec=0)]},
-    ] + extra, height + 130 * len(extra), extras={"fills": fills, "shapes": shapes})
+    ] + extra, height + extra_h, extras={"fills": fills, "shapes": shapes})

@@ -104,6 +104,9 @@ class IndicatorDef:
     fills: tuple = ()                                # [(tên đường A, tên đường B)] tô vùng giữa hai đường
     label_params: tuple | None = None                # tham số hiện trong nhãn (None = các tham số số, tối đa 4)
     credit: str = ""                                 # ghi công tác giả/giấy phép (hiện trong danh sách chỉ báo)
+    hist_solid: tuple = ()                           # cột vẽ dạng histogram ĐƠN SẮC (màu của đường; khác `hist` tô xanh/đỏ theo dấu)
+    areas: tuple = ()                                # đường vẽ kèm vùng tô từ đường xuống đáy khung (kiểu Area của TradingView)
+    labels: tuple = ()                               # đường hiện nhãn giá trị cuối ở trục giá bên phải
 
 
 REGISTRY: dict[str, IndicatorDef] = {}
@@ -114,7 +117,8 @@ _loading_source = ""
 def indicator(id: str, name: str, *, desc: str = "", category: str = "Khác", placement: str = "pane",
               params: dict | None = None, colors: list | None = None, hist: tuple = (), levels: tuple = (),
               needs_vnindex: bool = False, widths: list | None = None, line_styles: list | None = None,
-              fills: tuple = (), label_params: tuple | None = None, credit: str = ""):
+              fills: tuple = (), label_params: tuple | None = None, credit: str = "",
+              hist_solid: tuple = (), areas: tuple = (), labels: tuple = ()):
     """Decorator đăng ký plugin. Hàm nhận ``(df, vn, **params)``: df là OHLCV (cột open/high/low/close/volume),
     vn là chuỗi đóng cửa VN-Index cùng chỉ mục (hoặc None). Trả về Series, DataFrame (mỗi cột một đường) hoặc dict."""
     def deco(fn):
@@ -128,7 +132,8 @@ def indicator(id: str, name: str, *, desc: str = "", category: str = "Khác", pl
         REGISTRY[id] = IndicatorDef(id, name, fn, desc, category if category in CATEGORIES else "Khác", placement,
                                     ps, [c for c in (colors or []) if _COLOR_RE.match(c)], tuple(hist), tuple(levels),
                                     needs_vnindex, _loading_source, list(widths or []),
-                                    [x for x in (line_styles or []) if x in STYLE_NAMES], tuple(fills), label_params, credit)
+                                    [x for x in (line_styles or []) if x in STYLE_NAMES], tuple(fills), label_params, credit,
+                                    tuple(hist_solid), tuple(areas), tuple(labels))
         return fn
     return deco
 
@@ -165,10 +170,11 @@ class Line:
     name: str
     series: pd.Series
     color: str
-    kind: str = "line"                       # "line" | "hist"
+    kind: str = "line"                       # "line" | "hist" (theo dấu) | "hist_c" (đơn sắc) | "area" (đường + vùng tô)
     levels: tuple = ()
     width: float = 1.6
     style: str = "solid"                     # solid | dashed | dotted | dots
+    label: bool = False                      # hiện nhãn giá trị cuối ở trục giá
 
 
 @dataclass
@@ -297,10 +303,12 @@ def _as_lines(res, d: IndicatorDef, allow_empty: bool = False) -> list[Line]:
     for i, (k, s) in enumerate(res.items()):
         if not isinstance(s, pd.Series):
             raise IndicatorError("Mỗi đường của plugin phải là pd.Series")
-        out.append(Line(str(k), s.astype(float).replace([np.inf, -np.inf], np.nan), cols[i % len(cols)],
-                        "hist" if str(k) in d.hist else "line", d.levels if i == 0 else (),
+        name = str(k)
+        kind = ("hist" if name in d.hist else "hist_c" if name in d.hist_solid else "area" if name in d.areas else "line")
+        out.append(Line(name, s.astype(float).replace([np.inf, -np.inf], np.nan), cols[i % len(cols)],
+                        kind, d.levels if i == 0 else (),
                         float(d.widths[i]) if i < len(d.widths) else 1.6,
-                        d.line_styles[i] if i < len(d.line_styles) else "solid"))
+                        d.line_styles[i] if i < len(d.line_styles) else "solid", name in d.labels))
     return out
 
 
